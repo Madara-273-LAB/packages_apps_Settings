@@ -73,6 +73,12 @@
             android:summary="@string/idle_manager_summary"
             android:fragment="com.android.settings.fuelgauge.IdleManagerSettings" />
 
+        <Preference
+            android:fragment="com.android.settings.fuelgauge.powerinsight.PowerInsightSettings"
+            android:key="power_insight"
+            android:title="@string/power_insight_title"
+            android:summary="@string/power_insight_summary" />
+
         <!-- Battery light
         <lineageos.preference.LineagePartsPreference
             android:key="battery_lights"
