@@ -676,4 +676,7 @@ public class Settings extends SettingsActivity {
     public static class MatrixxButtonsActivity extends SettingsActivity {}
     public static class MatrixxAboutActivity extends SettingsActivity {}
     public static class ScreenRefreshRateActivity extends SettingsActivity {}
+
+    // QuickLaunch
+    public static class QuickLaunchSettingsActivity extends SettingsActivity {}
 }
