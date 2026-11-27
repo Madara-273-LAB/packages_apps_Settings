@@ -110,7 +110,7 @@ public class SliderVolumizer implements OnSliderTouchListener, OnChangeListener,
     private final AudioManager mAudioManager;
     private final NotificationManager mNotificationManager;
     private final int mStreamType;
-    private final int mMaxStreamVolume;
+    private int mMaxStreamVolume;
     private boolean mAffectedByRingerMode;
     private boolean mNotificationOrRing;
     private final Receiver mReceiver = new Receiver();
@@ -271,6 +271,21 @@ public class SliderVolumizer implements OnSliderTouchListener, OnChangeListener,
         updateSliderState();
         mSlider.addOnChangeListener(this);
         mSlider.addOnSliderTouchListener(this);
+    }
+
+    void updateMaxVolume(int max, int currentVolume) {
+        if (max == mMaxStreamVolume) {
+            return;
+        }
+        mUiHandler.removeMessages(H.UPDATE_SLIDER);
+        mMaxStreamVolume = max;
+        mLastProgress = currentVolume;
+        mLastAudibleStreamVolume = mAudioManager.getLastAudibleStreamVolume(mStreamType);
+        if (mSlider != null) {
+            mSlider.setValueTo(max);
+            mSlider.setValue(currentVolume);
+            updateSliderState();
+        }
     }
 
     private boolean isZenMuted() {
@@ -541,8 +556,9 @@ public class SliderVolumizer implements OnSliderTouchListener, OnChangeListener,
         public void handleMessage(Message msg) {
             if (msg.what == UPDATE_SLIDER) {
                 if (mSlider != null) {
-                    mLastProgress = msg.arg1;
-                    mLastAudibleStreamVolume = msg.arg2;
+                    // A volume update may have been queued before the stream range shrank.
+                    mLastProgress = Math.min(msg.arg1, mMaxStreamVolume);
+                    mLastAudibleStreamVolume = Math.min(msg.arg2, mMaxStreamVolume);
                     final boolean muted = ((Boolean) msg.obj).booleanValue();
                     if (muted != mMuted) {
                         mMuted = muted;

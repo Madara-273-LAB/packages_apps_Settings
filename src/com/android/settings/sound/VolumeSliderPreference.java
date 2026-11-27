@@ -18,8 +18,11 @@ package com.android.settings.sound;
 
 import static com.android.internal.jank.InteractionJankMonitor.CUJ_SETTINGS_SLIDER;
 
+import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.text.TextUtils;
@@ -45,10 +48,20 @@ import java.util.Objects;
 /** A slider preference that directly controls an audio stream volume (no dialog) **/
 public class VolumeSliderPreference extends RestrictedSliderPreference {
     private static final String TAG = "VolumeSliderPreference";
+    private static final String ACTION_MAX_CHANGED = "android.media.MAX_CHANGED_ACTION";
 
     private final InteractionJankMonitor mJankMonitor = InteractionJankMonitor.getInstance();
 
     private int mStream;
+    private boolean mHasLocalStream;
+    private final BroadcastReceiver mMaxChangedReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (mHasLocalStream) {
+                refreshStreamVolume();
+            }
+        }
+    };
     @Nullable
     private SliderVolumizer mVolumizer;
     @VisibleForTesting
@@ -98,12 +111,26 @@ public class VolumeSliderPreference extends RestrictedSliderPreference {
     }
 
     public void setStream(int stream) {
+        if (mVolumizer != null && mStream != stream) {
+            destroyVolumizer();
+            notifyChanged();
+        }
         mStream = stream;
-        setMax(mAudioManager.getStreamMaxVolume(mStream));
+        mHasLocalStream = true;
+        refreshStreamVolume();
+    }
+
+    private void refreshStreamVolume() {
+        final int max = mAudioManager.getStreamMaxVolume(mStream);
+        final int value = mAudioManager.getStreamVolume(mStream);
+        setMax(max);
         // Use getStreamMinVolumeInt for non-public stream type
         // eg: AudioManager.STREAM_BLUETOOTH_SCO
         setMin(mAudioManager.getStreamMinVolumeInt(mStream));
-        setValue(mAudioManager.getStreamVolume(mStream));
+        setValue(value);
+        if (mVolumizer != null) {
+            mVolumizer.updateMaxVolume(max, value);
+        }
     }
 
     public void setCallback(Callback callback) {
@@ -115,7 +142,18 @@ public class VolumeSliderPreference extends RestrictedSliderPreference {
     }
 
     @Override
+    public void onAttached() {
+        super.onAttached();
+        getContext().registerReceiver(mMaxChangedReceiver, new IntentFilter(ACTION_MAX_CHANGED),
+                Context.RECEIVER_NOT_EXPORTED);
+        if (mHasLocalStream) {
+            refreshStreamVolume();
+        }
+    }
+
+    @Override
     public void onDetached() {
+        getContext().unregisterReceiver(mMaxChangedReceiver);
         destroyVolumizer();
         super.onDetached();
     }
