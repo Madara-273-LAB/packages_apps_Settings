@@ -46,6 +46,8 @@ public class VolumeSteps extends SettingsPreferenceFragment implements
         initVolumePreference("max_music_volume", 15);
         initVolumePreference("max_call_volume", 5);
         initVolumePreference("max_alarm_volume", 7);
+        initVolumePreference("max_ring_volume", 7);
+        initVolumePreference("max_notification_volume", 7);
     }
 
     private void initVolumePreference(String key, int fallbackDefault) {
