@@ -186,7 +186,7 @@ class ComposeHomepageController(private val activity: SettingsHomepageActivity) 
     private fun handlePreferenceClick(key: String, fragment: TopLevelSettings) {
         when (key) {
             "top_level_wellbeing" -> { launchExternalSettings(WELLBEING_PKG, WELLBEING_ACTIVITY); return }
-            "top_level_google" -> { launchExternalSettings(GOOGLE_PKG, GOOGLE_ACTIVITY); return }
+            KEY_GOOGLE -> { launchExternalSettings(GOOGLE_PKG, GOOGLE_ACTIVITY); return }
         }
         val screen = fragment.preferenceScreen ?: return
         val pref = screen.findPreference<Preference>(key)

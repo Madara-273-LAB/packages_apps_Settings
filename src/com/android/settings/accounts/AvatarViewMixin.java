@@ -144,9 +144,39 @@ public class AvatarViewMixin implements LifecycleObserver {
 
     @VisibleForTesting
     boolean hasAccount() {
+        return hasAccount(mContext);
+    }
+
+    private static boolean hasAccount(Context context) {
         final Account[] accounts = FeatureFactory.getFeatureFactory().getAccountFeatureProvider()
-                .getAccounts(mContext);
+                .getAccounts(context);
         return (accounts != null) && (accounts.length > 0);
+    }
+
+    /** Loads the Google account photo if the system Google account provider offers one. */
+    public static Bitmap loadGoogleAvatar(Context context) {
+        try {
+            if (!hasAccount(context)) {
+                return null;
+            }
+            final String authority = queryProviderAuthority(context);
+            if (TextUtils.isEmpty(authority)) {
+                return null;
+            }
+            final Bundle bundle = readAccountData(context, authority);
+            return bundle == null ? null : bundle.getParcelable(KEY_AVATAR_BITMAP, Bitmap.class);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Could not load Google account avatar", e);
+            return null;
+        }
+    }
+
+    private static Bundle readAccountData(Context context, String authority) {
+        final Uri uri = new Uri.Builder().scheme(ContentResolver.SCHEME_CONTENT)
+                .authority(authority)
+                .build();
+        return context.getContentResolver().call(
+                uri, METHOD_GET_ACCOUNT_AVATAR, null /* arg */, null /* extras */);
     }
 
     private void loadAccount() {
@@ -156,11 +186,10 @@ public class AvatarViewMixin implements LifecycleObserver {
         }
 
         ThreadUtils.postOnBackgroundThread(() -> {
-            final Uri uri = new Uri.Builder().scheme(ContentResolver.SCHEME_CONTENT)
-                    .authority(authority)
-                    .build();
-            final Bundle bundle = mContext.getContentResolver().call(uri,
-                    METHOD_GET_ACCOUNT_AVATAR, null /* arg */, null /* extras */);
+            final Bundle bundle = readAccountData(mContext, authority);
+            if (bundle == null) {
+                return;
+            }
             final Bitmap bitmap = bundle.getParcelable(KEY_AVATAR_BITMAP);
             mAccountName = bundle.getString(KEY_ACCOUNT_NAME, "" /* defaultValue */);
             mAvatarImage.postValue(bitmap);
@@ -169,8 +198,12 @@ public class AvatarViewMixin implements LifecycleObserver {
 
     @VisibleForTesting
     String queryProviderAuthority() {
+        return queryProviderAuthority(mContext);
+    }
+
+    private static String queryProviderAuthority(Context context) {
         final List<ResolveInfo> providers =
-                mContext.getPackageManager().queryIntentContentProviders(INTENT_GET_ACCOUNT_DATA,
+                context.getPackageManager().queryIntentContentProviders(INTENT_GET_ACCOUNT_DATA,
                         PackageManager.MATCH_SYSTEM_ONLY);
         if (providers.size() == 1) {
             return providers.get(0).providerInfo.authority;

@@ -116,6 +116,7 @@ data class HomepageLayout(
     val chevronStyle: ChevronStyle = ChevronStyle.PLAIN,
     val cornerStyle: CornerStyle = CornerStyle.ROUNDED,
     val dividerStyle: DividerStyle = DividerStyle.INSET,
+    val useGoogleAvatar: Boolean = false,
 ) {
 
     fun sizeOf(key: String, default: TileSize): TileSize = sizes[key] ?: default
@@ -255,6 +256,7 @@ data class HomepageLayout(
         summaries = summaries - key,
         hidden = hidden - key,
         themedIcons = themedIcons - key,
+        useGoogleAvatar = useGoogleAvatar && key != KEY_GOOGLE,
         wallpaperCards = wallpaperCards - key,
         iconColors = iconColors - key,
         iconShapes = iconShapes - key,
@@ -326,6 +328,7 @@ internal object HomepageLayoutJson {
     private const val KEY_SUMMARIES = "summaries"
     private const val KEY_HIDDEN = "hidden"
     private const val KEY_THEMED_ICONS = "themedIcons"
+    private const val KEY_GOOGLE_AVATAR = "useGoogleAvatar"
     private const val KEY_WALLPAPER_CARDS = "wallpaperCards"
     private const val KEY_HEADER = "header"
     private const val KEY_SEARCH_BAR = "searchBar"
@@ -364,6 +367,7 @@ internal object HomepageLayoutJson {
         })
         put(KEY_HIDDEN, JSONArray(layout.hidden.toList()))
         put(KEY_THEMED_ICONS, JSONArray(layout.themedIcons.toList()))
+        put(KEY_GOOGLE_AVATAR, layout.useGoogleAvatar)
         put(KEY_WALLPAPER_CARDS, JSONArray(layout.wallpaperCards.toList()))
         put(KEY_HEADER, JSONObject().apply {
             put(KEY_SHOW_TITLE, layout.header.showTitle)
@@ -406,6 +410,7 @@ internal object HomepageLayoutJson {
                 summaries = json.optJSONObject(KEY_SUMMARIES).toStringMap(),
                 hidden = json.optJSONArray(KEY_HIDDEN).toStringList().toSet(),
                 themedIcons = json.optJSONArray(KEY_THEMED_ICONS).toStringList().toSet(),
+                useGoogleAvatar = json.optBoolean(KEY_GOOGLE_AVATAR, fallback.useGoogleAvatar),
                 wallpaperCards = json.optJSONArray(KEY_WALLPAPER_CARDS).toStringList().toSet(),
                 header = json.optJSONObject(KEY_HEADER).toHeaderConfig(fallback.header),
                 searchBar = enumOr(json.optString(KEY_SEARCH_BAR), fallback.searchBar),

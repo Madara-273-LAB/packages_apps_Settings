@@ -176,6 +176,7 @@ internal fun HomepageIcon(
     glyphSize: Dp = 22.dp,
     color: Color? = null,
     shape: Shape = CircleShape,
+    iconBitmap: Bitmap? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val accent = color ?: scheme.primary
@@ -198,12 +199,19 @@ internal fun HomepageIcon(
             .background(background),
         contentAlignment = Alignment.Center,
     ) {
-        val bitmap = if (iconRes != null && tinted) {
+        val bitmap = if (iconBitmap == null && iconRes != null && tinted) {
             rememberDrawableBitmap(iconRes, glyphSize, tint)
         } else {
             null
         }
         when {
+            iconBitmap != null -> Image(
+                bitmap = iconBitmap.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+
             bitmap != null -> Icon(
                 bitmap = bitmap,
                 contentDescription = null,
@@ -293,6 +301,7 @@ internal fun TileBody(
         HomepageIcon(
             icon = item.icon,
             iconRes = item.iconRes,
+            iconBitmap = item.iconBitmap,
             style = style.iconStyle,
             tinted = item.tintIcon,
             containerSize = containerSize,

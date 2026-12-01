@@ -15,6 +15,7 @@
  */
 package com.android.settings.homepage
 
+import android.graphics.Bitmap
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
@@ -301,6 +302,8 @@ internal fun CardBreakCell(
 @Composable
 internal fun TileOptionsSheet(
     item: HomepageItem,
+    resolvedItem: HomepageItem,
+    useGoogleAvatar: Boolean,
     size: TileSize,
     title: String,
     summary: String,
@@ -324,6 +327,7 @@ internal fun TileOptionsSheet(
     onResetSize: () -> Unit,
     onHidden: (Boolean) -> Unit,
     onThemedIcon: (Boolean) -> Unit,
+    onGoogleIcon: (GoogleIconChoice) -> Unit,
     onWallpaperBackground: (Boolean) -> Unit,
     onPickIconColor: () -> Unit,
     onResetIconColor: () -> Unit,
@@ -398,9 +402,20 @@ internal fun TileOptionsSheet(
             }
 
             if (item.kind != ItemKind.SEARCH_BAR) {
-                val themed = themedIcon && item.monoIcon != null
-                val tinted = item.tintIcon || themed
+                val tinted = resolvedItem.tintIcon
                 SectionLabel("Icon")
+                if (item.key == KEY_GOOGLE) {
+                    ChipOptions(
+                        options = GoogleIconChoice.entries,
+                        selected = when {
+                            useGoogleAvatar -> GoogleIconChoice.AVATAR
+                            themedIcon -> GoogleIconChoice.THEMED
+                            else -> GoogleIconChoice.ORIGINAL
+                        },
+                        labelOf = { it.label },
+                        onSelect = onGoogleIcon,
+                    )
+                }
                 ColorRow(
                     label = "Icon colour",
                     color = iconColor,
@@ -416,13 +431,14 @@ internal fun TileOptionsSheet(
                     inheritedFrom = "all tile icons",
                     onClick = onPickIconShape,
                     onReset = onResetIconShape,
-                    icon = if (themed) item.monoIcon else item.icon,
-                    iconRes = if (themed) null else item.iconRes,
+                    icon = resolvedItem.icon,
+                    iconRes = resolvedItem.iconRes,
+                    iconBitmap = resolvedItem.iconBitmap,
                     tinted = tinted,
                     iconStyle = iconStyle,
                     iconColor = iconColor,
                 )
-                if (!tinted) {
+                if (!tinted && resolvedItem.iconBitmap == null) {
                     Text(
                         text = "This entry's artwork keeps its own colours. The colour applies to " +
                             "the shape behind it, on the Accent and Filled styles.",
@@ -452,7 +468,7 @@ internal fun TileOptionsSheet(
             Spacer(Modifier.height(12.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 
-            if (item.monoIcon != null) {
+            if (item.monoIcon != null && item.key != KEY_GOOGLE) {
                 SheetAction(
                     icon = Icons.Outlined.Palette,
                     label = if (themedIcon) "Use original icon" else "Use themed icon",
@@ -579,6 +595,7 @@ private fun ShapeRow(
     tinted: Boolean = true,
     iconStyle: IconStyle = IconStyle.ACCENT,
     iconColor: Color? = null,
+    iconBitmap: Bitmap? = null,
 ) {
     PickerRow(
         label = label,
@@ -594,6 +611,7 @@ private fun ShapeRow(
             tinted = tinted,
             containerSize = 32.dp,
             glyphSize = 18.dp,
+            iconBitmap = iconBitmap,
             color = iconColor,
             shape = shape.containerShape(),
         )
@@ -640,6 +658,7 @@ internal fun ShapePickerDialog(
     onDismiss: () -> Unit,
     previewIcon: ImageVector? = Icons.Outlined.Settings,
     @DrawableRes previewIconRes: Int? = null,
+    previewBitmap: Bitmap? = null,
     previewTinted: Boolean = true,
     iconStyle: IconStyle = IconStyle.ACCENT,
     iconColor: Color? = null,
@@ -662,6 +681,7 @@ internal fun ShapePickerDialog(
                             selected = shape == selected,
                             icon = previewIcon,
                             iconRes = previewIconRes,
+                            iconBitmap = previewBitmap,
                             tinted = previewTinted,
                             iconStyle = iconStyle,
                             iconColor = iconColor,
@@ -669,7 +689,7 @@ internal fun ShapePickerDialog(
                         )
                     }
                 }
-                if (iconStyle == IconStyle.PLAIN) {
+                if (iconStyle == IconStyle.PLAIN && previewBitmap == null) {
                     Spacer(Modifier.height(8.dp))
                     Text(
                         text = "The Plain icon style draws no container, so shapes only show on " +
@@ -705,6 +725,7 @@ private fun ShapeSwatch(
     selected: Boolean,
     icon: ImageVector?,
     @DrawableRes iconRes: Int?,
+    iconBitmap: Bitmap?,
     tinted: Boolean,
     iconStyle: IconStyle,
     iconColor: Color?,
@@ -737,6 +758,7 @@ private fun ShapeSwatch(
                 tinted = tinted,
                 containerSize = 38.dp,
                 glyphSize = 20.dp,
+                iconBitmap = iconBitmap,
                 color = iconColor,
                 shape = shape.containerShape(),
             )

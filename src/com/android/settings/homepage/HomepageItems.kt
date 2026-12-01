@@ -15,6 +15,7 @@
  */
 package com.android.settings.homepage
 
+import android.graphics.Bitmap
 import androidx.annotation.DrawableRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Accessibility
@@ -47,6 +48,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.android.settings.R
 
+internal const val KEY_GOOGLE = "top_level_google"
+
+internal enum class GoogleIconChoice(val label: String) {
+    ORIGINAL("Original"),
+    THEMED("Themed"),
+    AVATAR("Google avatar"),
+}
+
 enum class ItemKind {
     NAVIGATION,
     TOGGLE,
@@ -67,14 +76,16 @@ data class HomepageItem(
     val defaultSize: TileSize = TileSize.ROW,
     val kind: ItemKind = ItemKind.NAVIGATION,
     val navKey: String = key,
+    val iconBitmap: Bitmap? = null,
 )
 
 fun HomepageLayout.resolve(item: HomepageItem): HomepageItem {
-    val themed = item.key in themedIcons && item.monoIcon != null
+    val useAvatar = item.key == KEY_GOOGLE && useGoogleAvatar
+    val themed = !useAvatar && item.key in themedIcons && item.monoIcon != null
     val color = iconColors[item.key]
     val shape = iconShapes[item.key]
     val position = iconPositions[item.key]
-    if (!themed && color == null && shape == null && position == null &&
+    if (!themed && item.iconBitmap == null && color == null && shape == null && position == null &&
         !hasLabelOverride(item.key)
     ) {
         return item
@@ -83,6 +94,7 @@ fun HomepageLayout.resolve(item: HomepageItem): HomepageItem {
         title = titleOf(item.key, item.title),
         summary = summaryOf(item.key, item.summary),
         icon = if (themed) item.monoIcon else item.icon,
+        iconBitmap = item.iconBitmap.takeIf { useAvatar },
         iconRes = if (themed) null else item.iconRes,
         tintIcon = if (themed) true else item.tintIcon,
         iconColor = color?.let { Color(it) },
@@ -134,13 +146,15 @@ fun rememberHomepageCatalog(
     isGoogleAvailable: Boolean,
     wifiSummary: String?,
     airplaneSummary: String? = null,
+    googleAvatar: Bitmap? = null,
 ): HomepageCatalog {
     val builder = CatalogBuilder()
 
     builder.addIf(
         isGoogleAvailable,
         HomepageItem(
-            key = "top_level_google",
+            key = KEY_GOOGLE,
+            iconBitmap = googleAvatar,
             title = "Google",
             summary = "Google services and preferences",
             iconRes = R.drawable.ic_google,

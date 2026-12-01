@@ -19,7 +19,6 @@ package com.android.settings.accounts;
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -28,7 +27,6 @@ import static org.mockito.Mockito.verify;
 
 import android.accounts.Account;
 import android.content.ContentProvider;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
@@ -36,7 +34,6 @@ import android.content.pm.PackageInfo;
 import android.content.pm.ProviderInfo;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
-import android.net.Uri;
 import android.os.Bundle;
 import android.widget.ImageView;
 
@@ -123,6 +120,11 @@ public class AvatarViewMixinTest {
     @Test
     public void queryProviderAuthority_useNewShadowPackagteManager_returnAuthority() {
         final AvatarViewMixin avatarViewMixin = new AvatarViewMixin(mActivity, mImageView);
+        registerSystemAccountProvider();
+        assertThat(avatarViewMixin.queryProviderAuthority()).isEqualTo(FAKE_AUTHORITY);
+    }
+
+    private void registerSystemAccountProvider() {
         ShadowPackageManager shadowPackageManager = Shadow.extract(mContext.getPackageManager());
         final PackageInfo accountProvider = new PackageInfo();
         accountProvider.packageName = "test.pkg";
@@ -140,30 +142,21 @@ public class AvatarViewMixinTest {
         resolveInfo.providerInfo = accountProvider.providers[0];
         shadowPackageManager.addResolveInfoForIntent(AvatarViewMixin.INTENT_GET_ACCOUNT_DATA,
                 resolveInfo);
-        assertThat(avatarViewMixin.queryProviderAuthority()).isEqualTo(FAKE_AUTHORITY);
     }
 
     @Test
-    public void callWithGetAccountAvatarMethod_useFakeData_shouldReturnAccountNameAndAvatar() {
-        final ContentResolver contentResolver = mContext.getContentResolver();
-        final Uri uri = new Uri.Builder().scheme(ContentResolver.SCHEME_CONTENT).authority(
-                FAKE_AUTHORITY).build();
+    @Config(shadows = ShadowAccountFeatureProviderImpl.class)
+    public void loadGoogleAvatar_readsPhotoFromRegisteredSystemProvider() {
+        registerSystemAccountProvider();
         final ContentProvider mockContentProvider = mock(ContentProvider.class);
-
         ShadowContentResolver.registerProviderInternal(FAKE_AUTHORITY, mockContentProvider);
 
         final Bundle bundle = new Bundle();
         final Bitmap bitmap = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888);
         bundle.putParcelable("account_avatar", bitmap);
-        bundle.putString("account_name", FAKE_ACCOUNT);
-        doReturn(bundle).when(mockContentProvider).call(anyString(), anyString(),
-                any(Bundle.class));
+        doReturn(bundle).when(mockContentProvider).call(METHOD_GET_ACCOUNT_AVATAR, null, null);
 
-        contentResolver.call(uri, METHOD_GET_ACCOUNT_AVATAR, null /* arg */, null /* extras */);
-
-        final Object object = bundle.getParcelable("account_avatar");
-        assertThat(object instanceof Bitmap).isTrue();
-        assertThat(bundle.getString("account_name")).isEqualTo(FAKE_ACCOUNT);
+        assertThat(AvatarViewMixin.loadGoogleAvatar(mContext)).isSameInstanceAs(bitmap);
     }
 
     @Test

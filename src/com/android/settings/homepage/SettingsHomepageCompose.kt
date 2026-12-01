@@ -43,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -61,10 +62,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.android.axion.compose.theme.AxionTheme
 import com.android.settings.R
+import com.android.settings.accounts.AvatarViewMixin
 import com.android.settings.widget.setSettingsContent
 import java.util.function.Consumer
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class HomepageEditController {
 
@@ -205,6 +212,8 @@ fun SettingsHomepageScreen(
     val haptics = LocalHapticFeedback.current
     val defaultTitle = stringResource(R.string.settings_label)
 
+    var googleAvatar by remember(context) { mutableStateOf<Bitmap?>(null) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val catalog = rememberHomepageCatalog(
         isCommunalAvailable = isCommunalAvailable,
         isSafetyCenterAvailable = isSafetyCenterAvailable,
@@ -214,6 +223,7 @@ fun SettingsHomepageScreen(
         isGoogleAvailable = isGoogleAvailable,
         wifiSummary = wifiSummary,
         airplaneSummary = airplaneSummary,
+        googleAvatar = googleAvatar,
     )
     val defaultOrder = catalog.defaultOrder
     val defaultLayout = remember(defaultOrder, catalog.defaultHidden) {
@@ -222,6 +232,18 @@ fun SettingsHomepageScreen(
     val store = remember(context) { HomepageLayoutStore(context) }
 
     var layout by remember(store, defaultLayout) { mutableStateOf(store.load(defaultLayout)) }
+    val loadGoogleAvatar = isGoogleAvailable && layout.useGoogleAvatar
+    LaunchedEffect(context, lifecycle, loadGoogleAvatar) {
+        if (loadGoogleAvatar) {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                googleAvatar = withContext(Dispatchers.IO) {
+                    AvatarViewMixin.loadGoogleAvatar(context)
+                }
+            }
+        } else {
+            googleAvatar = null
+        }
+    }
     var snapshot by remember { mutableStateOf<HomepageLayout?>(null) }
     var optionsKey by remember { mutableStateOf<String?>(null) }
     var colorTarget by remember { mutableStateOf<ColorTarget?>(null) }
@@ -432,6 +454,8 @@ fun SettingsHomepageScreen(
             val key = optionsItem.key
             TileOptionsSheet(
                 item = optionsItem,
+                resolvedItem = layout.resolve(optionsItem),
+                useGoogleAvatar = layout.useGoogleAvatar,
                 size = layout.sizeOf(key, optionsItem.defaultSize),
                 title = layout.titleDraft(key, optionsItem.title),
                 summary = layout.summaryDraft(key, optionsItem.summary),
@@ -464,6 +488,10 @@ fun SettingsHomepageScreen(
                 onThemedIcon = {
                     layout = layout.setThemedIcon(key, it)
                     optionsKey = null
+                },
+                onGoogleIcon = { choice ->
+                    layout = layout.setThemedIcon(key, choice == GoogleIconChoice.THEMED)
+                        .copy(useGoogleAvatar = choice == GoogleIconChoice.AVATAR)
                 },
                 onWallpaperBackground = {
                     layout = layout.setWallpaperCard(key, it)
@@ -568,6 +596,7 @@ fun SettingsHomepageScreen(
                     selected = layout.iconShapeOf(key),
                     previewIcon = resolved.icon,
                     previewIconRes = resolved.iconRes,
+                    previewBitmap = resolved.iconBitmap,
                     previewTinted = resolved.tintIcon,
                     iconStyle = layout.iconStyle,
                     iconColor = resolved.iconColor ?: layout.iconColor?.let { Color(it) },
