@@ -17,6 +17,8 @@
 package com.android.settings.gestures;
 
 import android.content.Context;
+import android.hardware.fingerprint.FingerprintManager;
+import android.hardware.fingerprint.FingerprintSensorPropertiesInternal;
 import android.os.Vibrator;
 import android.provider.Settings;
 import android.widget.CompoundButton;
@@ -37,6 +39,8 @@ public class PickupGestureInsidePreferenceController extends AbstractPreferenceC
 
     private static final String KEY = "gesture_pick_up";
     private static final String AMBIENT_KEY = "doze_pick_up_gesture_ambient";
+    private static final String AMBIENT_FP_ONLY_KEY =
+            Settings.Secure.DOZE_PICK_UP_GESTURE_AMBIENT_FP_ONLY;
     private static final String VIB_KEY = "doze_pick_up_gesture_vibrate";
 
     private final boolean mDefault;
@@ -63,6 +67,12 @@ public class PickupGestureInsidePreferenceController extends AbstractPreferenceC
     public void displayPreference(PreferenceScreen screen) {
         super.displayPreference(screen);
         mAmbientPref = screen.findPreference(AMBIENT_KEY);
+        final Preference ambientFpOnly = screen.findPreference(AMBIENT_FP_ONLY_KEY);
+        final FingerprintManager fingerprintManager =
+                mContext.getSystemService(FingerprintManager.class);
+        ambientFpOnly.setVisible(fingerprintManager != null
+                && fingerprintManager.getSensorPropertiesInternal().stream()
+                        .anyMatch(FingerprintSensorPropertiesInternal::isAnyUdfpsType));
         mSwitch = screen.findPreference(getPreferenceKey());
         mSwitch.setOnPreferenceClickListener(preference -> {
             final boolean enabled = Settings.Secure.getInt(mContext.getContentResolver(),

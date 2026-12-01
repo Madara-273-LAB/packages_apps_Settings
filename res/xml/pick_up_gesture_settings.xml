@@ -42,6 +42,14 @@
         android:defaultValue="false" />
 
     <com.matrixx.settings.preferences.SecureSettingSwitchPreference
+        android:key="doze_pick_up_gesture_ambient_fp_only"
+        android:title="@string/doze_pick_up_gesture_ambient_fp_only_title"
+        android:summary="@string/doze_pick_up_gesture_ambient_fp_only_summary"
+        android:dependency="doze_pick_up_gesture_ambient"
+        android:defaultValue="false"
+        settings:searchable="false" />
+
+    <com.matrixx.settings.preferences.SecureSettingSwitchPreference
         android:key="doze_pick_up_gesture_vibrate"
         android:title="@string/doze_gesture_vibrate_title"
         android:summary="@string/doze_gesture_vibrate_summary"
