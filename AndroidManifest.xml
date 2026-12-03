@@ -3885,6 +3885,14 @@
         </activity>
 
         <activity
+            android:name=".fuelgauge.powerinsight.PowerInsightActivity"
+            android:label="@string/power_insight_title"
+            android:exported="false"
+            android:icon="@drawable/ic_power_insight"
+            android:theme="@style/Theme.Settings.NoActionBar"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
+
+        <activity
             android:name="Settings$PowerUsageSummaryActivity"
             android:label="@string/power_usage_summary_title"
             android:exported="true"

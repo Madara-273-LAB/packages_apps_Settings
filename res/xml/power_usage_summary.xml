@@ -77,7 +77,11 @@
             android:fragment="com.android.settings.fuelgauge.powerinsight.PowerInsightSettings"
             android:key="power_insight"
             android:title="@string/power_insight_title"
-            android:summary="@string/power_insight_summary" />
+            android:summary="@string/power_insight_summary">
+            <intent
+                android:targetPackage="com.android.settings"
+                android:targetClass="com.android.settings.fuelgauge.powerinsight.PowerInsightActivity" />
+        </Preference>
 
         <!-- Battery light
         <lineageos.preference.LineagePartsPreference

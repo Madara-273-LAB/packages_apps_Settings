@@ -740,6 +740,13 @@ Duress PIN works the same way duress password does."</string>
     <string name="power_insight_percent_value"><xliff:g id="percent" example="80">%1$d</xliff:g>%%</string>
     <string name="power_insight_placeholder_dash">—</string>
     <!-- Per-app reading mode -->
+    <string name="power_insight_scrub_time">At <xliff:g id="time" example="14:32:08">%1$s</xliff:g></string>
+    <string name="power_insight_inspecting">inspecting</string>
+    <string name="power_insight_chart_scrub_hint">drag to inspect</string>
+    <string name="power_insight_plug_ac">AC</string>
+    <string name="power_insight_plug_usb">USB</string>
+    <string name="power_insight_plug_wireless">Wireless</string>
+    <string name="power_insight_refresh">Refresh</string>
     <string name="reading_mode_apps_settings_title">Reading mode</string>
     <string name="reading_mode_enable_title">Reading mode</string>
     <string name="reading_mode_enable_summary">Enable grayscale mode in supported apps</string>

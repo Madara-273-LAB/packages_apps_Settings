@@ -3,8 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package com.android.settings.fuelgauge.powerinsight
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -13,6 +16,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,16 +29,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -39,6 +53,9 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -64,9 +81,26 @@ fun PowerFlowChart(
     live: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val accent = if (charging) accents.charge else accents.drain
-    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    val dividerColor = MaterialTheme.colorScheme.outlineVariant
+    val accent by animateColorAsState(
+        targetValue = if (charging) accents.charge else accents.drain,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "flowAccent",
+    )
+    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+    val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+
+    var scrubbedIndex by remember(charging, samples.size) { mutableStateOf<Int?>(null) }
+    val scrubbedSample = scrubbedIndex?.let { idx -> samples.getOrNull(idx) }
+
+    val displayedMa = scrubbedSample?.let { abs(it.current) } ?: abs(currentNow)
+    val subtitleText = if (scrubbedSample != null) {
+        stringResource(
+            R.string.power_insight_scrub_time,
+            formatTimeShort(scrubbedSample.timestamp),
+        )
+    } else {
+        "${formatWatts(powerWatts)} · $voltage mV"
+    }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -75,29 +109,30 @@ fun PowerFlowChart(
             verticalAlignment = Alignment.Top,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(
-                    text = formatMilliamps(abs(currentNow)),
+                AnimatedMetricText(
+                    text = formatMilliamps(displayedMa),
                     style = PowerInsightType.displayMetric,
                     color = accent,
                 )
+                Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "${formatWatts(powerWatts)} · ${voltage} mV",
+                    text = subtitleText,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             InfoChip(
-                text = if (samples.isEmpty()) {
-                    stringResource(R.string.power_insight_samples_none)
-                } else {
-                    stringResource(R.string.power_insight_samples_count, samples.size)
+                text = when {
+                    scrubbedSample != null -> stringResource(R.string.power_insight_inspecting)
+                    samples.isEmpty() -> stringResource(R.string.power_insight_samples_none)
+                    else -> stringResource(R.string.power_insight_samples_count, samples.size)
                 },
                 color = accent,
                 containerColor = accent.copy(alpha = 0.14f),
             )
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(18.dp))
 
         if (samples.isEmpty()) {
             EmptyChartSurface(
@@ -115,38 +150,49 @@ fun PowerFlowChart(
                 samples = samples,
                 accent = accent,
                 gridColor = gridColor,
-                live = live,
+                live = live && scrubbedIndex == null,
                 charging = charging,
                 avgCurrent = avgCurrent,
                 minCurrent = minCurrent,
                 maxCurrent = maxCurrent,
+                scrubbedIndex = scrubbedIndex,
+                onScrubIndex = { scrubbedIndex = it },
             )
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(18.dp))
 
-        Row(
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            MiniStat(
-                label = stringResource(R.string.power_insight_stat_average),
-                value = formatMilliamps(abs(avgCurrent)),
-                modifier = Modifier.weight(1f),
-            )
-            VerticalDivider(Modifier.height(28.dp), color = dividerColor)
-            MiniStat(
-                label = stringResource(R.string.power_insight_stat_minimum),
-                value = formatMilliamps(abs(minCurrent)),
-                modifier = Modifier.weight(1f),
-            )
-            VerticalDivider(Modifier.height(28.dp), color = dividerColor)
-            MiniStat(
-                label = stringResource(R.string.power_insight_stat_maximum),
-                value = formatMilliamps(abs(maxCurrent)),
-                modifier = Modifier.weight(1f),
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp, horizontal = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MiniStat(
+                    label = stringResource(R.string.power_insight_stat_average),
+                    value = formatMilliamps(abs(avgCurrent)),
+                    modifier = Modifier.weight(1f),
+                )
+                VerticalDivider(Modifier.height(26.dp), color = dividerColor)
+                MiniStat(
+                    label = stringResource(R.string.power_insight_stat_minimum),
+                    value = formatMilliamps(abs(minCurrent)),
+                    modifier = Modifier.weight(1f),
+                )
+                VerticalDivider(Modifier.height(26.dp), color = dividerColor)
+                MiniStat(
+                    label = stringResource(R.string.power_insight_stat_maximum),
+                    value = formatMilliamps(abs(maxCurrent)),
+                    valueColor = accent,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
@@ -161,18 +207,29 @@ private fun FlowTrace(
     avgCurrent: Int,
     minCurrent: Int,
     maxCurrent: Int,
+    scrubbedIndex: Int?,
+    onScrubIndex: (Int?) -> Unit,
 ) {
-    val magnitudes = remember(samples) { samples.map { abs(it.current).toFloat() } }
-    val peak = remember(magnitudes) {
-        (magnitudes.maxOrNull() ?: 0f).coerceAtLeast(100f) * 1.12f
+    val haptics = LocalHapticFeedback.current
+    val magnitudes = remember(samples) { FloatArray(samples.size) { abs(samples[it].current).toFloat() } }
+    val targetPeak = remember(magnitudes) {
+        var maxVal = 0f
+        for (v in magnitudes) if (v > maxVal) maxVal = v
+        maxVal.coerceAtLeast(100f) * 1.14f
     }
+    val peak by animateFloatAsState(
+        targetValue = targetPeak,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "chartPeak",
+    )
 
     val reveal = remember(charging) { Animatable(0f) }
-    LaunchedEffect(charging) { reveal.animateTo(1f, PowerInsightMotion.spatialSlow()) }
+    val slowSpatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+    LaunchedEffect(charging) { reveal.animateTo(1f, slowSpatial) }
 
     val pulse = if (live) {
         rememberInfiniteTransition(label = "pulse").animateFloat(
-            initialValue = 0.35f,
+            initialValue = 0.3f,
             targetValue = 1f,
             animationSpec = infiniteRepeatable(
                 animation = tween(1200),
@@ -183,6 +240,9 @@ private fun FlowTrace(
     } else {
         0.5f
     }
+
+    val linePath = remember { Path() }
+    val fillPath = remember { Path() }
 
     val spoken = stringResource(
         if (charging) {
@@ -200,12 +260,58 @@ private fun FlowTrace(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(210.dp)
-                .semantics { contentDescription = spoken },
+                .height(204.dp)
+                .semantics { contentDescription = spoken }
+                .pointerInput(samples.size, scrubbedIndex) {
+                    if (samples.size <= 1) return@pointerInput
+                    fun indexForX(x: Float): Int {
+                        val fraction = (x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                        return (fraction * (samples.size - 1)).roundToInt()
+                    }
+                    detectTapGestures(
+                        onTap = { offset ->
+                            val idx = indexForX(offset.x)
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onScrubIndex(if (scrubbedIndex == idx) null else idx)
+                        },
+                    )
+                }
+                .pointerInput(samples.size) {
+                    if (samples.size <= 1) return@pointerInput
+                    var lastIdx = -1
+                    fun indexForX(x: Float): Int {
+                        val fraction = (x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                        return (fraction * (samples.size - 1)).roundToInt()
+                    }
+                    detectHorizontalDragGestures(
+                        onDragStart = { offset ->
+                            val idx = indexForX(offset.x)
+                            lastIdx = idx
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onScrubIndex(idx)
+                        },
+                        onDragEnd = {
+                            lastIdx = -1
+                            onScrubIndex(null)
+                        },
+                        onDragCancel = {
+                            lastIdx = -1
+                            onScrubIndex(null)
+                        },
+                        onHorizontalDrag = { change, _ ->
+                            val idx = indexForX(change.position.x)
+                            if (idx != lastIdx) {
+                                lastIdx = idx
+                                onScrubIndex(idx)
+                            }
+                        },
+                    )
+                },
         ) {
             Canvas(Modifier.fillMaxSize()) {
                 val w = size.width
                 val h = size.height
+                val dashEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 6.dp.toPx()))
 
                 for (i in 0 until GRID_LINES) {
                     val y = h * i / (GRID_LINES - 1)
@@ -214,61 +320,53 @@ private fun FlowTrace(
                         start = Offset(0f, y),
                         end = Offset(w, y),
                         strokeWidth = 1.dp.toPx(),
-                        pathEffect = if (i == GRID_LINES - 1) {
-                            null
-                        } else {
-                            PathEffect.dashPathEffect(
-                                floatArrayOf(4.dp.toPx(), 6.dp.toPx()),
-                            )
-                        },
+                        pathEffect = if (i == GRID_LINES - 1) null else dashEffect,
                     )
                 }
 
-                val visibleCount = (magnitudes.size * reveal.value)
-                    .roundToInt()
-                    .coerceIn(1, magnitudes.size)
-                val visible = magnitudes.subList(0, visibleCount)
+                val count = magnitudes.size
+                if (count == 0) return@Canvas
+                val visibleCount = (count * reveal.value).roundToInt().coerceIn(1, count)
 
-                val points = visible.mapIndexed { index, value ->
-                    val x = if (magnitudes.size > 1) {
-                        w * index / (magnitudes.size - 1).toFloat()
-                    } else {
-                        w / 2f
-                    }
-                    val y = h - (value / peak * h)
-                    Offset(x, y.coerceIn(0f, h))
-                }
+                fun pointX(index: Int): Float =
+                    if (count > 1) w * index / (count - 1).toFloat() else w / 2f
 
-                if (points.size == 1) {
-                    drawCircle(accent, radius = 5.dp.toPx(), center = points.first())
+                fun pointY(index: Int): Float =
+                    (h - (magnitudes[index] / peak * h)).coerceIn(0f, h)
+
+                if (visibleCount == 1) {
+                    drawCircle(accent, radius = 5.dp.toPx(), center = Offset(pointX(0), pointY(0)))
                     return@Canvas
                 }
 
-                val line = Path().apply {
-                    moveTo(points[0].x, points[0].y)
-                    for (i in 1 until points.size) {
-                        val p1 = points[i - 1]
-                        val p2 = points[i]
-                        val midX = p1.x + (p2.x - p1.x) / 2f
-                        cubicTo(midX, p1.y, midX, p2.y, p2.x, p2.y)
-                    }
+                linePath.reset()
+                var prevX = pointX(0)
+                var prevY = pointY(0)
+                linePath.moveTo(prevX, prevY)
+                for (i in 1 until visibleCount) {
+                    val curX = pointX(i)
+                    val curY = pointY(i)
+                    val midX = prevX + (curX - prevX) * 0.5f
+                    linePath.cubicTo(midX, prevY, midX, curY, curX, curY)
+                    prevX = curX
+                    prevY = curY
                 }
 
-                val fill = Path().apply {
-                    addPath(line)
-                    lineTo(points.last().x, h)
-                    lineTo(points.first().x, h)
-                    close()
-                }
+                fillPath.reset()
+                fillPath.addPath(linePath)
+                fillPath.lineTo(prevX, h)
+                fillPath.lineTo(pointX(0), h)
+                fillPath.close()
+
                 drawPath(
-                    path = fill,
+                    path = fillPath,
                     brush = Brush.verticalGradient(
-                        colors = listOf(accent.copy(alpha = 0.28f), Color.Transparent),
+                        colors = listOf(accent.copy(alpha = 0.26f), Color.Transparent),
                     ),
                 )
 
                 drawPath(
-                    path = line,
+                    path = linePath,
                     color = accent,
                     style = Stroke(
                         width = 3.dp.toPx(),
@@ -277,15 +375,36 @@ private fun FlowTrace(
                     ),
                 )
 
-                val last = points.last()
-                drawCircle(accent.copy(alpha = 0.22f * pulse), radius = 12.dp.toPx(), center = last)
-                drawCircle(accent, radius = 5.dp.toPx(), center = last)
+                val focusIndex = scrubbedIndex?.coerceIn(0, visibleCount - 1) ?: (visibleCount - 1)
+                val focusX = pointX(focusIndex)
+                val focusY = pointY(focusIndex)
+
+                if (scrubbedIndex != null) {
+                    drawLine(
+                        color = accent.copy(alpha = 0.55f),
+                        start = Offset(focusX, 0f),
+                        end = Offset(focusX, h),
+                        strokeWidth = 1.5.dp.toPx(),
+                        pathEffect = dashEffect,
+                    )
+                    drawCircle(accent.copy(alpha = 0.24f), radius = 14.dp.toPx(), center = Offset(focusX, focusY))
+                    drawCircle(accent, radius = 6.dp.toPx(), center = Offset(focusX, focusY))
+                } else {
+                    drawCircle(
+                        accent.copy(alpha = 0.24f * pulse),
+                        radius = 12.dp.toPx(),
+                        center = Offset(focusX, focusY),
+                    )
+                    drawCircle(accent, radius = 5.dp.toPx(), center = Offset(focusX, focusY))
+                }
             }
 
             Text(
                 text = formatMilliamps(peak.roundToInt()),
-                modifier = Modifier.align(Alignment.TopEnd),
-                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 2.dp),
+                style = PowerInsightType.monoSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -301,6 +420,13 @@ private fun FlowTrace(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (samples.size > 1 && scrubbedIndex == null) {
+                Text(
+                    text = stringResource(R.string.power_insight_chart_scrub_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                )
+            }
             Text(
                 text = stringResource(R.string.power_insight_axis_now),
                 style = MaterialTheme.typography.labelSmall,
@@ -315,10 +441,11 @@ private fun EmptyChartSurface(message: String, gridColor: Color) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(210.dp),
+            .height(204.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
+            val dashEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 6.dp.toPx()))
             for (i in 0 until GRID_LINES) {
                 val y = size.height * i / (GRID_LINES - 1)
                 drawLine(
@@ -326,9 +453,7 @@ private fun EmptyChartSurface(message: String, gridColor: Color) {
                     start = Offset(0f, y),
                     end = Offset(size.width, y),
                     strokeWidth = 1.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(
-                        floatArrayOf(4.dp.toPx(), 6.dp.toPx()),
-                    ),
+                    pathEffect = if (i == GRID_LINES - 1) null else dashEffect,
                 )
             }
         }
@@ -343,11 +468,15 @@ private fun EmptyChartSurface(message: String, gridColor: Color) {
 @Composable
 fun HourlyDrainChart(
     buckets: List<PowerInsightHistoryBucket>,
+    selectedIndex: Int?,
+    onSelectIndex: (Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (buckets.isEmpty()) return
 
+    val haptics = LocalHapticFeedback.current
     val drainColor = accents.drain
+    val selectedColor = MaterialTheme.colorScheme.primary
     val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val peak = remember(buckets) {
         buckets.maxOf { it.drainPercent }.coerceAtLeast(1)
@@ -367,63 +496,90 @@ fun HourlyDrainChart(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(120.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                .height(132.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
-            buckets.forEach { bucket ->
+            buckets.forEachIndexed { index, bucket ->
+                val isSelected = selectedIndex == index
                 val fraction = (bucket.drainPercent.toFloat() / peak).coerceIn(0f, 1f)
                 val animatedFraction by animateFloatAsState(
                     targetValue = fraction,
-                    animationSpec = PowerInsightMotion.spatialDefault(),
+                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                     label = "bar${bucket.hour}",
+                )
+                val barColor by animateColorAsState(
+                    targetValue = when {
+                        isSelected -> selectedColor
+                        selectedIndex != null -> drainColor.copy(alpha = 0.45f)
+                        else -> drainColor
+                    },
+                    animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                    label = "barColor$index",
                 )
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxSize(),
+                        .fillMaxSize()
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelectIndex(if (isSelected) null else index)
+                        },
                     contentAlignment = Alignment.BottomCenter,
                 ) {
                     Canvas(Modifier.fillMaxSize()) {
-                        val radius = 3.dp.toPx()
+                        val radius = (size.width / 2f).coerceAtMost(6.dp.toPx())
                         val barHeight = (size.height * animatedFraction)
-                            .coerceAtLeast(if (bucket.drainPercent > 0) radius * 2 else 2.dp.toPx())
+                            .coerceAtLeast(if (bucket.drainPercent > 0) radius * 2 else 3.dp.toPx())
                         drawRoundRect(
                             color = trackColor,
                             topLeft = Offset(0f, 0f),
                             size = size,
-                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius),
+                            cornerRadius = CornerRadius(radius),
                         )
                         drawRoundRect(
-                            color = drainColor,
+                            color = barColor,
                             topLeft = Offset(0f, size.height - barHeight),
-                            size = androidx.compose.ui.geometry.Size(size.width, barHeight),
-                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius),
+                            size = Size(size.width, barHeight),
+                            cornerRadius = CornerRadius(radius),
                         )
                     }
                 }
             }
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = formatHourLabel(buckets.first().hour),
-                style = MaterialTheme.typography.labelSmall,
+                style = PowerInsightType.monoSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
-                text = stringResource(R.string.power_insight_peak_percent, peak),
-                style = MaterialTheme.typography.labelSmall,
-                color = drainColor,
-            )
+            val focused = selectedIndex?.let { buckets.getOrNull(it) }
+            if (focused != null) {
+                InfoChip(
+                    text = "${formatHourLabel(focused.hour)} · −${focused.drainPercent}%",
+                    color = selectedColor,
+                    containerColor = selectedColor.copy(alpha = 0.14f),
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.power_insight_peak_percent, peak),
+                    style = PowerInsightType.monoSmall,
+                    color = drainColor,
+                )
+            }
             Text(
                 text = formatHourLabel(buckets.last().hour),
-                style = MaterialTheme.typography.labelSmall,
+                style = PowerInsightType.monoSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

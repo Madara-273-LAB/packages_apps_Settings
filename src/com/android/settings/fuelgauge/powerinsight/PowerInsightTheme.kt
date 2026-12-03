@@ -3,25 +3,41 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package com.android.settings.fuelgauge.powerinsight
 
-import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
+import android.app.Activity
+import android.os.BatteryManager
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.MaterialTheme
+import androidx.core.view.WindowCompat
+import com.android.settings.widget.SettingsOverscroll
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 @Immutable
@@ -36,32 +52,41 @@ data class PowerInsightAccents(
     val awakeContainer: Color,
     val health: Color,
     val healthContainer: Color,
+    val thermalCool: Color,
+    val thermalWarm: Color,
+    val thermalHot: Color,
 )
 
 private val LightAccents = PowerInsightAccents(
-    charge = Color(0xFF1B6B3A),
-    chargeContainer = Color(0xFFB8F2C8),
-    drain = Color(0xFFA4342A),
-    drainContainer = Color(0xFFFFDAD5),
-    sleep = Color(0xFF52398F),
-    sleepContainer = Color(0xFFE7DEFF),
-    awake = Color(0xFF7A5900),
-    awakeContainer = Color(0xFFFFDF9B),
-    health = Color(0xFF9C3F5D),
-    healthContainer = Color(0xFFFFD9E2),
+    charge = Color(0xFF146C38),
+    chargeContainer = Color(0xFFB7F3C9),
+    drain = Color(0xFFB3261E),
+    drainContainer = Color(0xFFFFDAD6),
+    sleep = Color(0xFF533991),
+    sleepContainer = Color(0xFFE9DDFF),
+    awake = Color(0xFF7D5700),
+    awakeContainer = Color(0xFFFFDEA6),
+    health = Color(0xFF98385C),
+    healthContainer = Color(0xFFFFD9E3),
+    thermalCool = Color(0xFF006495),
+    thermalWarm = Color(0xFF8C5000),
+    thermalHot = Color(0xFFB3261E),
 )
 
 private val DarkAccents = PowerInsightAccents(
-    charge = Color(0xFF7DD69B),
-    chargeContainer = Color(0xFF00522A),
-    drain = Color(0xFFFFB4A8),
-    drainContainer = Color(0xFF83201A),
-    sleep = Color(0xFFCBBEFF),
-    sleepContainer = Color(0xFF3A2075),
-    awake = Color(0xFFEFC048),
-    awakeContainer = Color(0xFF5C4200),
-    health = Color(0xFFFFB0C8),
-    healthContainer = Color(0xFF7D2947),
+    charge = Color(0xFF82DB9F),
+    chargeContainer = Color(0xFF005228),
+    drain = Color(0xFFFFB4AB),
+    drainContainer = Color(0xFF7E1D17),
+    sleep = Color(0xFFCDBCFF),
+    sleepContainer = Color(0xFF3B2078),
+    awake = Color(0xFFF4BF4F),
+    awakeContainer = Color(0xFF5E4000),
+    health = Color(0xFFFFB0C9),
+    healthContainer = Color(0xFF7B2145),
+    thermalCool = Color(0xFF8BCEFF),
+    thermalWarm = Color(0xFFFFB86B),
+    thermalHot = Color(0xFFFFB4AB),
 )
 
 val LocalPowerInsightAccents = staticCompositionLocalOf { LightAccents }
@@ -72,39 +97,59 @@ val accents: PowerInsightAccents
     get() = LocalPowerInsightAccents.current
 
 @Composable
-fun PowerInsightAccentTheme(
-    dark: Boolean = isSystemInDarkTheme(),
+fun PowerInsightTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(
-        LocalPowerInsightAccents provides if (dark) DarkAccents else LightAccents,
-        content = content,
+    val context = LocalContext.current
+    val baseScheme = if (darkTheme) {
+        dynamicDarkColorScheme(context)
+    } else {
+        dynamicLightColorScheme(context)
+    }
+    val colorScheme = baseScheme.copy(
+        background = baseScheme.surfaceContainer,
     )
-}
 
-object PowerInsightMotion {
-    fun <T> spatialFast(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = 0.9f, stiffness = 700f)
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !darkTheme
+            controller.isAppearanceLightNavigationBars = !darkTheme
+        }
+    }
 
-    fun <T> spatialDefault(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = 0.9f, stiffness = 380f)
-
-    fun <T> spatialSlow(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = 0.9f, stiffness = 200f)
-
-    fun <T> effectsFast(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 1600f)
-
-    fun <T> effectsDefault(): FiniteAnimationSpec<T> =
-        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 800f)
+    MaterialExpressiveTheme(
+        colorScheme = colorScheme,
+        motionScheme = MotionScheme.expressive(),
+    ) {
+        CompositionLocalProvider(
+            LocalPowerInsightAccents provides if (darkTheme) DarkAccents else LightAccents,
+        ) {
+            SettingsOverscroll(content = content)
+        }
+    }
 }
 
 object PowerInsightType {
+    private const val TABULAR_NUMS = "tnum"
+
+    val heroLevel: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = MaterialTheme.typography.displayMedium.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-1.25).sp,
+            fontFeatureSettings = TABULAR_NUMS,
+        )
+
     val displayMetric: TextStyle
         @Composable @ReadOnlyComposable
         get() = MaterialTheme.typography.headlineLarge.copy(
             fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.5).sp,
+            letterSpacing = (-0.75).sp,
+            fontFeatureSettings = TABULAR_NUMS,
         )
 
     val metric: TextStyle
@@ -112,12 +157,27 @@ object PowerInsightType {
         get() = MaterialTheme.typography.headlineSmall.copy(
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.25).sp,
+            fontFeatureSettings = TABULAR_NUMS,
         )
 
     val tileMetric: TextStyle
         @Composable @ReadOnlyComposable
         get() = MaterialTheme.typography.titleLarge.copy(
             fontWeight = FontWeight.Bold,
+            fontFeatureSettings = TABULAR_NUMS,
+        )
+
+    val monoLabel: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = MaterialTheme.typography.labelLarge.copy(
+            fontWeight = FontWeight.SemiBold,
+            fontFeatureSettings = TABULAR_NUMS,
+        )
+
+    val monoSmall: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = MaterialTheme.typography.labelSmall.copy(
+            fontFeatureSettings = TABULAR_NUMS,
         )
 
     val sectionTitle: TextStyle
@@ -130,36 +190,49 @@ object PowerInsightType {
         @Composable @ReadOnlyComposable
         get() = MaterialTheme.typography.labelLarge.copy(
             fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.25.sp,
         )
 }
 
-private val GroupOuterCorner = 22.dp
+private val GroupOuterCorner = 24.dp
 private val GroupInnerCorner = 6.dp
 
 fun groupedRowShape(index: Int, count: Int): Shape {
     if (count <= 1) return RoundedCornerShape(GroupOuterCorner)
     return when (index) {
         0 -> RoundedCornerShape(
-            topStart = GroupOuterCorner, topEnd = GroupOuterCorner,
-            bottomStart = GroupInnerCorner, bottomEnd = GroupInnerCorner,
+            topStart = GroupOuterCorner,
+            topEnd = GroupOuterCorner,
+            bottomStart = GroupInnerCorner,
+            bottomEnd = GroupInnerCorner,
         )
         count - 1 -> RoundedCornerShape(
-            topStart = GroupInnerCorner, topEnd = GroupInnerCorner,
-            bottomStart = GroupOuterCorner, bottomEnd = GroupOuterCorner,
+            topStart = GroupInnerCorner,
+            topEnd = GroupInnerCorner,
+            bottomStart = GroupOuterCorner,
+            bottomEnd = GroupOuterCorner,
         )
         else -> RoundedCornerShape(GroupInnerCorner)
     }
 }
 
 object PowerInsightShapes {
-    val hero = RoundedCornerShape(28.dp)
+    val hero = RoundedCornerShape(32.dp)
     val card = RoundedCornerShape(24.dp)
-    val tile = RoundedCornerShape(20.dp)
-    val chip = RoundedCornerShape(12.dp)
+    val tile = RoundedCornerShape(22.dp)
+    val pill = CircleShape
+    val chip = RoundedCornerShape(14.dp)
+    val groupOuter = RoundedCornerShape(GroupOuterCorner)
+    val groupInner = RoundedCornerShape(GroupInnerCorner)
 
-    val group = RoundedCornerShape(GroupOuterCorner)
+    val chargingBadge: Shape
+        @Composable get() = MaterialShapes.Cookie6Sided.toShape()
 
-    val groupRow = RoundedCornerShape(GroupInnerCorner)
+    val activeBadge: Shape
+        @Composable get() = MaterialShapes.Clover4Leaf.toShape()
+
+    val emptyBadge: Shape
+        @Composable get() = MaterialShapes.Cookie4Sided.toShape()
 }
 
 fun formatDuration(ms: Long): String {
@@ -188,8 +261,14 @@ fun formatDurationPrecise(ms: Long): String {
 
 fun formatDateTime(timestamp: Long): String {
     if (timestamp <= 0L) return "—"
-    val format = java.text.SimpleDateFormat("h:mm a, d MMM", Locale.getDefault())
-    return format.format(java.util.Date(timestamp))
+    val format = SimpleDateFormat("h:mm a, d MMM", Locale.getDefault())
+    return format.format(Date(timestamp))
+}
+
+fun formatTimeShort(timestamp: Long): String {
+    if (timestamp <= 0L) return "—"
+    val format = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+    return format.format(Date(timestamp))
 }
 
 fun formatHourLabel(hour: Int): String =
@@ -212,6 +291,29 @@ fun formatMilliamps(ma: Int): String =
 
 fun formatWatts(watts: Float): String =
     String.format(Locale.getDefault(), "%.2f W", watts)
+
+fun formatTempCelsius(tempTenths: Int): String {
+    if (tempTenths <= 0) return "—"
+    return String.format(Locale.getDefault(), "%.1f°C", tempTenths / 10f)
+}
+
+@Composable
+@ReadOnlyComposable
+fun thermalAccent(tempTenths: Int): Color {
+    val celsius = tempTenths / 10f
+    return when {
+        celsius >= 41f -> accents.thermalHot
+        celsius >= 36f -> accents.thermalWarm
+        else -> accents.thermalCool
+    }
+}
+
+fun pluggedSourceType(plugged: Int): Int = when {
+    (plugged and BatteryManager.BATTERY_PLUGGED_AC) != 0 -> BatteryManager.BATTERY_PLUGGED_AC
+    (plugged and BatteryManager.BATTERY_PLUGGED_USB) != 0 -> BatteryManager.BATTERY_PLUGGED_USB
+    (plugged and BatteryManager.BATTERY_PLUGGED_WIRELESS) != 0 -> BatteryManager.BATTERY_PLUGGED_WIRELESS
+    else -> 0
+}
 
 private const val CYCLE_BUDGET = 800f
 private const val CYCLE_MAX_PENALTY = 35f
