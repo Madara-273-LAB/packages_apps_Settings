@@ -231,6 +231,7 @@ import com.matrixx.settings.fragments.quicksettings.QuickSettings;
 import com.matrixx.settings.fragments.about.About;
 import com.matrixx.settings.fragments.sound.Sound;
 import com.matrixx.settings.fragments.notifications.Notifications;
+import com.matrixx.settings.fragments.ui.SystemBlurSettings;
 import com.matrixx.settings.fragments.ui.UserInterface;
 import com.matrixx.settings.fragments.lockscreen.LockScreen;
 import com.matrixx.settings.fragments.misc.Miscellaneous;
@@ -460,6 +461,7 @@ public class SettingsGateway {
             SleepMode.class.getName(),
             MatrixxLabSettings.class.getName(),
             UserInterface.class.getName(),
+            SystemBlurSettings.class.getName(),
             Notifications.class.getName(),
             LockScreen.class.getName(),
             Miscellaneous.class.getName(),
