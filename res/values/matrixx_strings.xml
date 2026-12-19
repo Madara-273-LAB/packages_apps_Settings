@@ -759,18 +759,19 @@ Duress PIN works the same way duress password does."</string>
     <string name="reading_mode_apps_loading">Loading apps…</string>
 
     <!-- Lock screen notification appearance -->
+    <string name="lock_screen_notifications_settings_summary">Choose notification style and position</string>
     <string name="lock_screen_notification_appearance_title">Notification appearance</string>
-    <string name="lock_screen_notification_style_hint">Customize how notifications are arranged on the lock screen.</string>
-    <string name="lock_screen_moto_compact_notifications_title">Compact notifications</string>
-    <string name="lock_screen_moto_compact_notifications_summary">Use a compact layout for lock screen notifications.</string>
-    <string name="lock_screen_stacked_notifications_title">Stack notifications</string>
-    <string name="lock_screen_stacked_notifications_summary">Show lock screen notifications as an overlapping stack.</string>
-    <string name="lock_screen_notifications_bottom_anchored_title">Anchor notifications to bottom</string>
-    <string name="lock_screen_notifications_bottom_anchored_summary">Position the notification stack above the bottom of the lock screen.</string>
+    <string name="lock_screen_notification_style_hint">Compact includes the Moto design option. Full list includes iOS-style stacked cards. Turn on the style you want below.</string>
+    <string name="lock_screen_moto_compact_notifications_title">Moto compact notifications</string>
+    <string name="lock_screen_moto_compact_notifications_summary">Customize Compact with up to seven app icons in separate circles. Tap an icon to preview its notifications; tap again to collapse.</string>
+    <string name="lock_screen_stacked_notifications_title">iOS-style stacked notifications</string>
+    <string name="lock_screen_stacked_notifications_summary">Customize Full list with iOS-style stacked rounded cards. Tap the stack to expand; tap empty space to collapse.</string>
+    <string name="lock_screen_notifications_bottom_anchored_title">Bottom-aligned notifications</string>
+    <string name="lock_screen_notifications_bottom_anchored_summary">Position notifications near the bottom of the lock screen. Works with Compact and Full list.</string>
     <string name="lock_screen_notifications_anchor_position_title">Notification position</string>
-    <string name="lock_screen_notifications_anchor_position_summary">Adjust the vertical position of the notification stack.</string>
-    <string name="notifications_above_clock_title">Show notifications above clock</string>
-    <string name="notifications_above_clock_summary">Place lock screen notifications above the clock.</string>
+    <string name="lock_screen_notifications_anchor_position_summary">Position of the bottom edge, measured from the top of the screen. Higher values move notifications lower.</string>
+    <string name="notifications_above_clock_title">Notifications above clock</string>
+    <string name="notifications_above_clock_summary">Allow notifications to overlap custom or dynamic clocks. Bottom alignment still follows your chosen position.</string>
 
     <!-- Do Not Disturb default strings missing from the base locale -->
     <string name="zen_mode_sound_summary_on">On</string>

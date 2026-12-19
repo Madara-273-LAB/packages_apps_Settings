@@ -47,7 +47,8 @@
 
     <PreferenceCategory
         android:key="lock_screen_notification_appearance"
-        android:title="@string/lock_screen_notification_appearance_title">
+        android:title="@string/lock_screen_notification_appearance_title"
+        settings:controller="com.matrixx.settings.fragments.notifications.LockScreenNotificationStyleController">
 
         <Preference
             android:key="lock_screen_notification_style_hint"
@@ -55,20 +56,23 @@
             android:selectable="false"
             settings:searchable="false" />
 
-        <com.matrixx.settings.preferences.SystemSettingSwitchPreference
+        <SwitchPreferenceCompat
             android:key="lock_screen_moto_compact_notifications"
             android:title="@string/lock_screen_moto_compact_notifications_title"
-            android:summary="@string/lock_screen_moto_compact_notifications_summary" />
+            android:summary="@string/lock_screen_moto_compact_notifications_summary"
+            android:persistent="false" />
 
-        <com.matrixx.settings.preferences.SystemSettingSwitchPreference
+        <SwitchPreferenceCompat
             android:key="lock_screen_stacked_notifications"
             android:title="@string/lock_screen_stacked_notifications_title"
-            android:summary="@string/lock_screen_stacked_notifications_summary" />
+            android:summary="@string/lock_screen_stacked_notifications_summary"
+            android:persistent="false" />
 
-        <com.matrixx.settings.preferences.SystemSettingSwitchPreference
+        <SwitchPreferenceCompat
             android:key="lock_screen_notifications_bottom_anchored"
             android:title="@string/lock_screen_notifications_bottom_anchored_title"
-            android:summary="@string/lock_screen_notifications_bottom_anchored_summary" />
+            android:summary="@string/lock_screen_notifications_bottom_anchored_summary"
+            android:persistent="false" />
 
         <com.matrixx.settings.preferences.SystemSettingSeekBarPreference
             android:key="lock_screen_notifications_anchor_position"
@@ -80,10 +84,11 @@
             matrixx:interval="1"
             matrixx:units="%" />
 
-        <com.matrixx.settings.preferences.SystemSettingSwitchPreference
+        <SwitchPreferenceCompat
             android:key="lock_screen_notifications_above_clock"
             android:title="@string/notifications_above_clock_title"
-            android:summary="@string/notifications_above_clock_summary" />
+            android:summary="@string/notifications_above_clock_summary"
+            android:persistent="false" />
 
     </PreferenceCategory>
 
