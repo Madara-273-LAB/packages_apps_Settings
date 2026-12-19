@@ -33,6 +33,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.ApplicationInfoFlags;
 import android.content.pm.UserInfo;
 import android.content.res.Configuration;
+import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Process;
@@ -43,6 +44,7 @@ import android.util.ArraySet;
 import android.util.FeatureFlagUtils;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
@@ -410,8 +412,9 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                     View container = findViewById(R.id.app_bar_container);
                     final int top_padding = getResources().getDimensionPixelSize(
                             R.dimen.search_bar_container_top_padding);
-                    container.setPadding(container.getPaddingLeft(), top_padding + insets.top,
-                            container.getPaddingRight(), container.getPaddingBottom());
+                    container.setPaddingRelative(container.getPaddingStart(),
+                            top_padding + insets.top, container.getPaddingEnd(),
+                            container.getPaddingBottom());
 
                     // Return CONSUMED if you don't want the window insets to keep being
                     // passed down to descendant views.
@@ -424,6 +427,45 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         FeatureFactory.getFeatureFactory().getSearchFeatureProvider()
                 .initSearchToolbar(this /* activity */, toolbar,
                         SettingsEnums.SETTINGS_HOMEPAGE);
+    }
+
+    void alignSearchBarWithRows(ViewGroup list) {
+        final View container = findViewById(R.id.app_bar_container);
+        if (container == null || container.getWidth() == 0) {
+            return;
+        }
+
+        for (int i = 0; i < list.getChildCount(); i++) {
+            final View row = list.getChildAt(i);
+            if (row.findViewById(R.id.text_frame) == null
+                    || !(row.getBackground() instanceof LayerDrawable background)
+                    || background.getNumberOfLayers() == 0) {
+                continue;
+            }
+            // The card's edge follows the background layer, inside the bounds of the row.
+            final int insetStart = background.getLayerInsetStart(0);
+            final int insetEnd = background.getLayerInsetEnd(0);
+            if (insetStart == LayerDrawable.INSET_UNDEFINED
+                    || insetEnd == LayerDrawable.INSET_UNDEFINED || row.getWidth() == 0) {
+                continue;
+            }
+
+            final int[] location = new int[2];
+            container.getLocationInWindow(location);
+            final int containerLeft = location[0];
+            row.getLocationInWindow(location);
+            final int rowLeft = location[0] - containerLeft;
+            final boolean rtl = row.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            final int left = Math.max(0, rowLeft + (rtl ? insetEnd : insetStart));
+            final int right = Math.max(0, container.getWidth() - rowLeft - row.getWidth()
+                    + (rtl ? insetStart : insetEnd));
+            if (left + right < container.getWidth()
+                    && (left != container.getPaddingLeft() || right != container.getPaddingRight())) {
+                container.setPaddingRelative(rtl ? right : left, container.getPaddingTop(),
+                        rtl ? left : right, container.getPaddingBottom());
+            }
+            return;
+        }
     }
 
     private void updateHomepageUI() {

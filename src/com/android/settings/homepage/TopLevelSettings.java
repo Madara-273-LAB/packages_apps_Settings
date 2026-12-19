@@ -299,6 +299,11 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
         recyclerView.setVerticalScrollBarEnabled(false);
         recyclerView.setHorizontalScrollBarEnabled(false);
         recyclerView.setPadding(mPaddingHorizontal, 0, mPaddingHorizontal, 0);
+        if (getActivity() instanceof SettingsHomepageActivity homepage) {
+            recyclerView.addOnLayoutChangeListener((view, left, top, right, bottom,
+                    oldLeft, oldTop, oldRight, oldBottom) ->
+                    homepage.alignSearchBarWithRows(recyclerView));
+        }
         return recyclerView;
     }
 
