@@ -64,7 +64,8 @@
         android:key="local_app_backup_restore"
         android:title="@string/local_app_backup_restore_title"
         android:summary="@string/local_app_backup_restore_summary"
-        android:persistent="false">
+        android:persistent="false"
+        settings:controller="com.android.settings.applications.LocalAppBackupPreferenceController">
         <intent
             android:action="android.settings.APP_DATA_BACKUP_SETTINGS"
             android:targetPackage="com.android.appdatabackup" />
