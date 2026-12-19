@@ -149,10 +149,6 @@ android_library {
         "ax_compose",
         "ax_deviceinfo",
         "androidx.dynamicanimation_dynamicanimation",
-        "tensorflowlite_java",
-        "tflite_support_java",
-        "tensorflow-lite-gpu",
-        "tensorflow-lite-gpu-api",
     ],
 
     plugins: [
