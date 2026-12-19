@@ -113,7 +113,9 @@ import com.android.settings.display.AutoBrightnessSettings;
 import com.android.settings.display.ColorContrastFragment;
 import com.android.settings.display.GpuCompositionAppsSelectionFragment;
 import com.android.settings.display.NightDisplaySettings;
+import com.android.settings.display.ReadingModeAppsFragment;
 import com.android.settings.display.ScreenTimeoutSettings;
+import com.android.settings.display.ScrollBounceSettings;
 import com.android.settings.display.SmartAutoRotatePreferenceFragment;
 import com.android.settings.display.darkmode.DarkModeSettingsFragment;
 import com.android.settings.dream.DreamSettings;
@@ -438,7 +440,9 @@ public class SettingsGateway {
             NumberingSystemLocaleListFragment.class.getName(),
             BatteryInfoFragment.class.getName(),
             UserAspectRatioDetails.class.getName(),
+            ReadingModeAppsFragment.class.getName(),
             ScreenTimeoutSettings.class.getName(),
+            ScrollBounceSettings.class.getName(),
             ResetNetwork.class.getName(),
             VibrationIntensitySettingsFragment.class.getName(),
             CellularSecuritySettingsFragment.class.getName(),
