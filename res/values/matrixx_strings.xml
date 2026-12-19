@@ -758,6 +758,29 @@ Duress PIN works the same way duress password does."</string>
     <string name="reading_mode_apps_title">Apps</string>
     <string name="reading_mode_apps_loading">Loading apps…</string>
 
+    <!-- Lock screen notification appearance -->
+    <string name="lock_screen_notification_appearance_title">Notification appearance</string>
+    <string name="lock_screen_notification_style_hint">Customize how notifications are arranged on the lock screen.</string>
+    <string name="lock_screen_moto_compact_notifications_title">Compact notifications</string>
+    <string name="lock_screen_moto_compact_notifications_summary">Use a compact layout for lock screen notifications.</string>
+    <string name="lock_screen_stacked_notifications_title">Stack notifications</string>
+    <string name="lock_screen_stacked_notifications_summary">Show lock screen notifications as an overlapping stack.</string>
+    <string name="lock_screen_notifications_bottom_anchored_title">Anchor notifications to bottom</string>
+    <string name="lock_screen_notifications_bottom_anchored_summary">Position the notification stack above the bottom of the lock screen.</string>
+    <string name="lock_screen_notifications_anchor_position_title">Notification position</string>
+    <string name="lock_screen_notifications_anchor_position_summary">Adjust the vertical position of the notification stack.</string>
+    <string name="notifications_above_clock_title">Show notifications above clock</string>
+    <string name="notifications_above_clock_summary">Place lock screen notifications above the clock.</string>
+
+    <!-- Do Not Disturb default strings missing from the base locale -->
+    <string name="zen_mode_sound_summary_on">On</string>
+    <string name="zen_mode_sound_summary_on_with_info">On / <xliff:g id="dnd_summary" example="No sound except alarms and media">%1$s</xliff:g></string>
+    <string name="zen_mode_summary_combination"><xliff:g id="mode" example="Priority only">%1$s</xliff:g>: <xliff:g id="exit_condition" example="Until you turn this off">%2$s</xliff:g></string>
+    <string name="zen_mode_use_automatic_rule">Use schedule</string>
+    <string name="zen_modes_summary_none_active">{count,plural, =0{}=1{1 mode can turn on automatically}other{# modes can turn on automatically}}</string>
+    <string name="zen_settings_general">General</string>
+    <string name="zen_sound_footer">When Do Not Disturb is on, sound and vibration will be muted, except for the items you allow above.</string>
+
     <!-- Backup -->
     <string name="local_app_backup_restore_title">Local app backup and restore</string>
     <string name="local_app_backup_restore_summary">Save APKs and app data as normal tar archives in internal storage</string>
