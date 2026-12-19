@@ -28,7 +28,7 @@ import com.android.settings.SettingsPreferenceFragment;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
-import org.lunaris.settings.preferences.CustomSeekBarPreference;
+import com.matrixx.settings.preferences.CustomSeekBarPreference;
 
 /**
  * Volume step settings located in the sound menu.
@@ -72,7 +72,7 @@ public class VolumeSteps extends SettingsPreferenceFragment implements
 
     @Override
     public int getMetricsCategory() {
-        return MetricsEvent.LUNARIS;
+        return MetricsEvent.MATRIXX;
     }
 
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =

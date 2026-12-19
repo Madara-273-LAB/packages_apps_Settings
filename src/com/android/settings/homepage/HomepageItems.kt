@@ -207,10 +207,10 @@ fun rememberHomepageCatalog(
 
     builder.add(
         HomepageItem(
-            key = "top_level_lunaris",
-            title = "Singularity",
-            summary = stringResource(R.string.lunaris_dashboard_summary),
-            iconRes = R.drawable.ic_settings_lunaris_filled,
+            key = "top_level_lab",
+            title = stringResource(R.string.matrixx_lab_title),
+            summary = stringResource(R.string.matrixx_lab_summary),
+            iconRes = R.drawable.ic_matrixx,
         )
     )
     builder.add(

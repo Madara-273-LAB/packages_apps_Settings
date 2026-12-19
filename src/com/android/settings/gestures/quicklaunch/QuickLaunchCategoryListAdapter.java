@@ -87,7 +87,7 @@ public class QuickLaunchCategoryListAdapter extends RecyclerView.Adapter<Recycle
         mListener = listener;
     }
 
-    
+
     public void setFunctions(List<QuickLaunchItem> shortcuts) {
         Map<String, List<QuickLaunchItem>> grouped = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         if (shortcuts != null) {
@@ -140,7 +140,7 @@ public class QuickLaunchCategoryListAdapter extends RecyclerView.Adapter<Recycle
         notifyDataSetChanged();
     }
 
-    
+
     public void setApps(List<QuickLaunchItem> apps) {
         Map<String, List<QuickLaunchItem>> grouped = new TreeMap<>(new Comparator<String>() {
             @Override

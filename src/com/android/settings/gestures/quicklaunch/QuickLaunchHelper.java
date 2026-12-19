@@ -139,7 +139,7 @@ public class QuickLaunchHelper {
         return true;
     }
 
-    
+
     private List<QuickLaunchItem> createInitialDefaultItems() {
         List<QuickLaunchItem> defaultSlots = QuickLaunchItem.createDefaultSlots();
 
@@ -249,7 +249,7 @@ public class QuickLaunchHelper {
         }
     }
 
-    
+
     public List<QuickLaunchItem> queryAllApps(List<QuickLaunchItem> currentSlots) {
         List<QuickLaunchItem> appList = new ArrayList<>();
         if (mLauncherApps == null) return appList;
@@ -292,7 +292,7 @@ public class QuickLaunchHelper {
         return appList;
     }
 
-    
+
     public List<QuickLaunchItem> queryAllShortcuts(List<QuickLaunchItem> currentSlots) {
         List<QuickLaunchItem> shortcutList = new ArrayList<>();
         if (mLauncherApps == null) return shortcutList;

@@ -55,7 +55,7 @@ class ComposeHomepageController(private val activity: SettingsHomepageActivity) 
 
         @JvmStatic
         fun isComposeHomepageEnabled(context: Context): Boolean =
-            Settings.System.getInt(context.contentResolver, 
+            Settings.System.getInt(context.contentResolver,
                 "compose_homepage_enabled", 1
             ) == 1
     }

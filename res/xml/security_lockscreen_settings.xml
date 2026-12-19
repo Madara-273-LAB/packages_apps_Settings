@@ -20,7 +20,7 @@
     android:key="lockscreen_from_display_settings"
     android:title="@string/lockscreen_settings_title">
 
-    <org.lunaris.settings.preferences.SystemSettingListPreference
+    <com.matrixx.settings.preferences.SystemSettingListPreference
         android:key="lockscreen_display_timeout"
         android:title="@string/lockscreen_display_timeout_title"
         android:summary="%s"

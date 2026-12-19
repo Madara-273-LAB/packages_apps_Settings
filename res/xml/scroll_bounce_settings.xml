@@ -6,13 +6,13 @@
     xmlns:settings="http://schemas.android.com/apk/res-auto"
     android:title="@string/settings_scroll_bounce_title">
 
-    <org.lunaris.settings.preferences.SystemSettingSwitchPreference
+    <com.matrixx.settings.preferences.SystemSettingSwitchPreference
         android:key="settings_spring_scroll"
         android:title="@string/settings_scroll_bounce_enabled"
         android:summary="@string/settings_scroll_bounce_enabled_summary"
         android:defaultValue="true" />
 
-    <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+    <com.matrixx.settings.preferences.SystemSettingSeekBarPreference
         android:key="settings_scroll_stiffness"
         android:title="@string/settings_scroll_stiffness_title"
         android:summary="@string/settings_scroll_stiffness_summary"
@@ -22,7 +22,7 @@
         settings:min="50"
         settings:interval="10" />
 
-    <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+    <com.matrixx.settings.preferences.SystemSettingSeekBarPreference
         android:key="settings_scroll_damping"
         android:title="@string/settings_scroll_damping_title"
         android:summary="@string/settings_scroll_damping_summary"
@@ -32,7 +32,7 @@
         settings:min="20"
         settings:units="%" />
 
-    <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+    <com.matrixx.settings.preferences.SystemSettingSeekBarPreference
         android:key="settings_scroll_stretch"
         android:title="@string/settings_scroll_stretch_title"
         android:summary="@string/settings_scroll_stretch_summary"
@@ -42,7 +42,7 @@
         settings:min="5"
         settings:units="%" />
 
-    <org.lunaris.settings.preferences.SystemSettingSeekBarPreference
+    <com.matrixx.settings.preferences.SystemSettingSeekBarPreference
         android:key="settings_scroll_velocity"
         android:title="@string/settings_scroll_velocity_title"
         android:summary="@string/settings_scroll_velocity_summary"

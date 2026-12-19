@@ -41,7 +41,7 @@ public class QuickLaunchItem implements Parcelable {
     public static final int VIEW_TYPE_SHORTCUT = 2;
 
     public static final int VIEW_ACTION_NORMAL = 0;
-    public static final int VIEW_ACTION_SELECTED = 1; 
+    public static final int VIEW_ACTION_SELECTED = 1;
 
     public static final String KEY_PACKAGE_NAME = "packageName";
     public static final String KEY_CLASS_NAME = "className";
@@ -64,7 +64,7 @@ public class QuickLaunchItem implements Parcelable {
     private boolean mIsClone = false;
 
         private Drawable mIcon;
-    private Drawable mSubIcon; 
+    private Drawable mSubIcon;
 
     public QuickLaunchItem() {
         this(VIEW_TYPE_EMPTY, 0);

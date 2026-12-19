@@ -18,7 +18,7 @@
     xmlns:settings="http://schemas.android.com/apk/res/com.android.settings"
     android:title="@string/volume_steps_title">
 
-    <org.lunaris.settings.preferences.CustomSeekBarPreference
+    <com.matrixx.settings.preferences.CustomSeekBarPreference
         android:key="max_music_volume"
         android:title="@string/max_music_volume_title"
         android:persistent="false"
@@ -27,7 +27,7 @@
         settings:interval="5"
         settings:units="@string/steps_unit" />
 
-    <org.lunaris.settings.preferences.CustomSeekBarPreference
+    <com.matrixx.settings.preferences.CustomSeekBarPreference
         android:key="max_call_volume"
         android:title="@string/max_call_volume_title"
         android:persistent="false"
@@ -36,7 +36,7 @@
         settings:interval="1"
         settings:units="@string/steps_unit" />
 
-    <org.lunaris.settings.preferences.CustomSeekBarPreference
+    <com.matrixx.settings.preferences.CustomSeekBarPreference
         android:key="max_alarm_volume"
         android:title="@string/max_alarm_volume_title"
         android:persistent="false"
@@ -45,7 +45,7 @@
         settings:interval="1"
         settings:units="@string/steps_unit" />
 
-    <org.lunaris.settings.preferences.CustomSeekBarPreference
+    <com.matrixx.settings.preferences.CustomSeekBarPreference
         android:key="max_ring_volume"
         android:title="@string/max_ring_volume_title"
         android:persistent="false"
@@ -54,7 +54,7 @@
         settings:interval="1"
         settings:units="@string/steps_unit" />
 
-    <org.lunaris.settings.preferences.CustomSeekBarPreference
+    <com.matrixx.settings.preferences.CustomSeekBarPreference
         android:key="max_notification_volume"
         android:title="@string/max_notification_volume_title"
         android:persistent="false"

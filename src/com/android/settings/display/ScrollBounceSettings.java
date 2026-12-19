@@ -15,7 +15,7 @@ import com.android.settingslib.search.SearchIndexable;
 public class ScrollBounceSettings extends DashboardFragment {
     @Override
     public int getMetricsCategory() {
-        return MetricsProto.MetricsEvent.LUNARIS;
+        return MetricsProto.MetricsEvent.MATRIXX;
     }
 
     @Override
