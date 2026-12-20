@@ -26,6 +26,7 @@ import android.view.View;
 import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceViewHolder;
@@ -36,6 +37,8 @@ import com.android.settings.core.RoundCornerPreferenceAdapter;
 import com.android.settings.homepage.SettingsHomepageActivity;
 import com.android.settingslib.widget.SettingsThemeHelper;
 import com.android.settingslib.widget.theme.R;
+
+import java.util.function.IntPredicate;
 
 /**
  *  Adapter for highlighting top level preferences
@@ -55,6 +58,7 @@ public class HighlightableTopLevelPreferenceAdapter extends RoundCornerPreferenc
     private boolean mHighlightNeeded;
     private boolean mScrolled;
     private SparseArray<PreferenceViewHolder> mViewHolders;
+    private IntPredicate mHomepageScrollTarget;
 
     public HighlightableTopLevelPreferenceAdapter(SettingsHomepageActivity homepageActivity,
             PreferenceGroup preferenceGroup, RecyclerView recyclerView, String key,
@@ -165,6 +169,11 @@ public class HighlightableTopLevelPreferenceAdapter extends RoundCornerPreferenc
         requestHighlight();
     }
 
+    /** Sets the scroll target when the homepage preference rows are hosted in Compose. */
+    public void setHomepageScrollTarget(@Nullable IntPredicate scrollTarget) {
+        mHomepageScrollTarget = scrollTarget;
+    }
+
     @Override
     public void onHomepageLoaded() {
         scroll();
@@ -176,6 +185,11 @@ public class HighlightableTopLevelPreferenceAdapter extends RoundCornerPreferenc
         }
 
         if (mHomepageActivity.addHomepageLoadedListener(this)) {
+            return;
+        }
+
+        if (mHomepageScrollTarget != null) {
+            mScrolled = mHomepageScrollTarget.test(mScrollPosition);
             return;
         }
 

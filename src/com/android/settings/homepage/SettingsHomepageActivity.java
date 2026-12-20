@@ -44,7 +44,6 @@ import android.util.ArraySet;
 import android.util.FeatureFlagUtils;
 import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
@@ -429,43 +428,38 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                         SettingsEnums.SETTINGS_HOMEPAGE);
     }
 
-    void alignSearchBarWithRows(ViewGroup list) {
+    boolean alignSearchBarWithRow(View row) {
         final View container = findViewById(R.id.app_bar_container);
-        if (container == null || container.getWidth() == 0) {
-            return;
+        if (container == null || container.getWidth() == 0 || row.getWidth() == 0
+                || row.findViewById(R.id.text_frame) == null
+                || !(row.getBackground() instanceof LayerDrawable background)
+                || background.getNumberOfLayers() == 0) {
+            return false;
         }
 
-        for (int i = 0; i < list.getChildCount(); i++) {
-            final View row = list.getChildAt(i);
-            if (row.findViewById(R.id.text_frame) == null
-                    || !(row.getBackground() instanceof LayerDrawable background)
-                    || background.getNumberOfLayers() == 0) {
-                continue;
-            }
-            // The card's edge follows the background layer, inside the bounds of the row.
-            final int insetStart = background.getLayerInsetStart(0);
-            final int insetEnd = background.getLayerInsetEnd(0);
-            if (insetStart == LayerDrawable.INSET_UNDEFINED
-                    || insetEnd == LayerDrawable.INSET_UNDEFINED || row.getWidth() == 0) {
-                continue;
-            }
-
-            final int[] location = new int[2];
-            container.getLocationInWindow(location);
-            final int containerLeft = location[0];
-            row.getLocationInWindow(location);
-            final int rowLeft = location[0] - containerLeft;
-            final boolean rtl = row.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-            final int left = Math.max(0, rowLeft + (rtl ? insetEnd : insetStart));
-            final int right = Math.max(0, container.getWidth() - rowLeft - row.getWidth()
-                    + (rtl ? insetStart : insetEnd));
-            if (left + right < container.getWidth()
-                    && (left != container.getPaddingLeft() || right != container.getPaddingRight())) {
-                container.setPaddingRelative(rtl ? right : left, container.getPaddingTop(),
-                        rtl ? left : right, container.getPaddingBottom());
-            }
-            return;
+        // The card's edge follows the background layer, inside the bounds of the row.
+        final int insetStart = background.getLayerInsetStart(0);
+        final int insetEnd = background.getLayerInsetEnd(0);
+        if (insetStart == LayerDrawable.INSET_UNDEFINED
+                || insetEnd == LayerDrawable.INSET_UNDEFINED) {
+            return false;
         }
+
+        final int[] location = new int[2];
+        container.getLocationInWindow(location);
+        final int containerLeft = location[0];
+        row.getLocationInWindow(location);
+        final int rowLeft = location[0] - containerLeft;
+        final boolean rtl = row.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        final int left = Math.max(0, rowLeft + (rtl ? insetEnd : insetStart));
+        final int right = Math.max(0, container.getWidth() - rowLeft - row.getWidth()
+                + (rtl ? insetStart : insetEnd));
+        if (left + right < container.getWidth()
+                && (left != container.getPaddingLeft() || right != container.getPaddingRight())) {
+            container.setPaddingRelative(rtl ? right : left, container.getPaddingTop(),
+                    rtl ? left : right, container.getPaddingBottom());
+        }
+        return true;
     }
 
     private void updateHomepageUI() {

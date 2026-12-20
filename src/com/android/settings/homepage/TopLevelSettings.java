@@ -22,7 +22,6 @@ import static com.android.settingslib.search.SearchIndexable.MOBILE;
 import android.app.ActivityManager;
 import android.app.settings.SettingsEnums;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
@@ -31,16 +30,19 @@ import android.provider.SearchIndexableResource;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroup;
+import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceScreen;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.window.embedding.ActivityEmbeddingController;
@@ -80,6 +82,7 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
     private boolean mScrollNeeded = true;
     private boolean mFirstStarted = true;
     private ActivityEmbeddingController mActivityEmbeddingController;
+    private HomepagePreferenceList mHomepagePreferenceList;
 
     public TopLevelSettings() {
         final Bundle args = new Bundle();
@@ -292,6 +295,42 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
     }
 
     @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
+        View root = super.onCreateView(inflater, container, savedInstanceState);
+        if (getActivity() instanceof SettingsHomepageActivity homepage) {
+            mHomepagePreferenceList = new HomepagePreferenceList(homepage, getListView());
+        }
+        return root;
+    }
+
+    @Override
+    protected void onBindPreferences() {
+        super.onBindPreferences();
+        if (mHomepagePreferenceList != null
+                && getListView().getAdapter() instanceof PreferenceGroupAdapter adapter) {
+            mHomepagePreferenceList.bind(adapter);
+        }
+    }
+
+    @Override
+    protected void onUnbindPreferences() {
+        if (mHomepagePreferenceList != null) {
+            mHomepagePreferenceList.bind(null);
+        }
+        super.onUnbindPreferences();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (mHomepagePreferenceList != null) {
+            mHomepagePreferenceList.close();
+            mHomepagePreferenceList = null;
+        }
+    }
+
+    @Override
     public RecyclerView onCreateRecyclerView(LayoutInflater inflater, ViewGroup parent,
             Bundle savedInstanceState) {
         RecyclerView recyclerView = super.onCreateRecyclerView(inflater, parent,
@@ -299,11 +338,6 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
         recyclerView.setVerticalScrollBarEnabled(false);
         recyclerView.setHorizontalScrollBarEnabled(false);
         recyclerView.setPadding(mPaddingHorizontal, 0, mPaddingHorizontal, 0);
-        if (getActivity() instanceof SettingsHomepageActivity homepage) {
-            recyclerView.addOnLayoutChangeListener((view, left, top, right, bottom,
-                    oldLeft, oldTop, oldRight, oldBottom) ->
-                    homepage.alignSearchBarWithRows(recyclerView));
-        }
         return recyclerView;
     }
 
@@ -313,6 +347,9 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
         RecyclerView recyclerView = getListView();
         if (recyclerView != null) {
             recyclerView.setPadding(padding, 0, padding, 0);
+        }
+        if (mHomepagePreferenceList != null) {
+            mHomepagePreferenceList.setHorizontalPadding(padding);
         }
     }
 
