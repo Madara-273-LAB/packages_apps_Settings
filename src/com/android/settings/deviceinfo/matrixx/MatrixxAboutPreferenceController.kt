@@ -32,9 +32,8 @@ class MatrixxAboutPreferenceController(context: Context, key: String) :
 
     override fun handlePreferenceTreeClick(preference: Preference): Boolean {
         if (preference.key == preferenceKey) {
-            val intent = Intent(mContext, MatrixxAboutActivity::class.java)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            mContext.startActivity(intent)
+            val context = preference.context
+            context.startActivity(Intent(context, MatrixxAboutActivity::class.java))
             return true
         }
         return super.handlePreferenceTreeClick(preference)
