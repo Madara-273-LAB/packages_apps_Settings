@@ -34,6 +34,7 @@ import com.android.settings.display.AmbientDisplaySettingsController
 import com.android.settings.display.ambient.AmbientDisplayIllustration
 import com.android.settings.display.ambient.AmbientDisplayMainSwitchPreference
 import com.android.settings.display.ambient.AmbientDisplayStorage
+import com.android.settings.display.ambient.AmbientDisplaySwitchPreference
 import com.android.settings.display.ambient.AmbientDisplayTopIntroPreference
 import com.android.settings.display.ambient.AmbientWallpaperPreference
 import com.android.settings.metrics.PreferenceActionMetricsProvider
@@ -161,6 +162,8 @@ open class AmbientDisplayAlwaysOnPreferenceScreen(context: Context) :
                 }
             }
         }
+
+    override fun createWidget(context: Context) = AmbientDisplaySwitchPreference(context)
 
     override fun storage(context: Context): KeyValueStore = AmbientDisplayStorage(context)
 
