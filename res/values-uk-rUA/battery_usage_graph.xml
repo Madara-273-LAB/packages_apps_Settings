@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Project Matrixx
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="battery_graph_last_day">Останні 24 години</string>
+    <string name="battery_graph_last_week">Останні 7 днів</string>
+    <string name="battery_graph_screen_usage">Використання екрана</string>
+    <string name="battery_graph_screen_on">Екран увімкнено (активно)</string>
+    <string name="battery_graph_screen_off">Екран вимкнено (активно)</string>
+    <string name="battery_graph_since_reset">Витрачено від останнього скидання</string>
+    <string name="battery_usage_breakdown_title_since_last_reset">Витрата заряду від останнього скидання</string>
+    <string name="battery_graph_charging_hours">Години заряджання</string>
+    <string name="battery_graph_hourly_screen_time">Час екрана за годинами</string>
+    <string name="battery_graph_daily_screen_time">Час екрана за днями</string>
+    <string name="battery_graph_legend_on">Увімк.</string>
+    <string name="battery_graph_legend_off">Вимк.</string>
+    <string name="battery_graph_now">Зараз</string>
+    <string name="battery_graph_loading">Завантаження історії акумулятора…</string>
+    <string name="battery_graph_empty">Історії акумулятора ще немає</string>
+    <string name="battery_graph_unavailable">—</string>
+    <string name="battery_graph_info_description">Про активне використання акумулятора</string>
+    <string name="battery_graph_level_description">%1$s: %2$s</string>
+    <string name="battery_graph_activity_description">%1$s: екран увімкнено %2$s, активно з вимкненим екраном %3$s</string>
+    <string name="battery_graph_minutes">%1$d хв</string>
+    <string name="battery_graph_hours">%1$d год</string>
+    <string name="battery_graph_reset">Скинути статистику акумулятора</string>
+    <string name="battery_graph_reset_title">Скинути статистику акумулятора?</string>
+    <string name="battery_graph_reset_message">Графік за останні 24 години та статистику додатків буде очищено. Графік за 7 днів залишиться. Відлік почнеться заново.</string>
+    <string name="battery_graph_reset_confirm">Скинути</string>
+    <string name="battery_graph_resetting">Скидання статистики акумулятора…</string>
+    <string name="battery_graph_reset_success">Статистику акумулятора скинуто</string>
+    <string name="battery_graph_reset_failed">Не вдалося скинути статистику акумулятора. Спробуйте ще раз.</string>
+    <string name="battery_graph_usage_info_reset">Час активної роботи від акумулятора після останнього скидання: з увімкненим екраном і коли пристрій не спав із вимкненим. Скидання очищає графік за 24 години та статистику додатків, а графік за 7 днів зберігає.</string>
+</resources>

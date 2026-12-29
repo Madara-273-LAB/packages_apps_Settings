@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Project Matrixx
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="keyboard_extras_title">Додатково</string>
+    <string name="advanced_keyboard_settings_title">Розширені налаштування</string>
+    <string name="berry_black_theme_title">Чистий чорний</string>
+    <string name="berry_black_theme_summary">Повністю чорне тло для темної теми</string>
+    <string name="show_dev_countdown_cm">{count, plural, =1{Залишився # крок до ввімкнення налаштувань розробника.} one{Залишився # крок до ввімкнення налаштувань розробника.} few{Залишилося # кроки до ввімкнення налаштувань розробника.} many{Залишилося # кроків до ввімкнення налаштувань розробника.} other{Залишилося # кроку до ввімкнення налаштувань розробника.}}</string>
+    <string name="high_touch_polling_rate_title">Висока частота опитування дотиків</string>
+    <string name="high_touch_polling_rate_summary">Збільшити частоту опитування сенсорного екрана</string>
+    <string name="tethering_allow_vpn_upstreams_title">VPN для підключених пристроїв</string>
+    <string name="tethering_allow_vpn_upstreams_summary">Коли на цьому пристрої працює VPN, усі пристрої, підключені до точки доступу, користуватимуться тим самим VPN</string>
+    <string name="fingerprint_enroll_touch_dialog_message_front">Торкніться сканера на передній панелі телефона.</string>
+    <string name="fingerprint_enroll_touch_dialog_message_rear">Торкніться сканера на задній панелі телефона.</string>
+    <string name="fingerprint_enroll_touch_dialog_message_side">Торкніться сканера збоку телефона.</string>
+    <string name="auto_brightness_one_shot_title">Одноразова автояскравість</string>
+    <string name="auto_brightness_one_shot_summary">Яскравість підлаштується лише в момент увімкнення екрана</string>
+    <string name="data_usage_app_restrict_mobile">Мобільні дані</string>
+    <string name="data_usage_app_restrict_mobile_summary">Дозволити використання мобільних даних</string>
+    <string name="proximity_wake_summary">Перевіряти датчик наближення перед увімкненням екрана</string>
+    <string name="storage_warning_internal">Увага: ця функція може працювати неправильно або призвести до втрати даних, тому користуватися нею не радимо!</string>
+    <string name="assisted_gps">Використовувати A-GPS</string>
+    <string name="assisted_gps_summary">Завантажувати з інтернету допоміжні дані супутників, щоб GPS запускався значно швидше. Для екстрених викликів A-GPS дозволено завжди.</string>
+    <string name="battery_technology">Технологія</string>
+    <string name="battery_health">Стан</string>
+    <string name="battery_health_good">Добрий</string>
+    <string name="battery_health_overheat">Перегрів</string>
+    <string name="battery_health_dead">Несправний</string>
+    <string name="battery_health_over_voltage">Завищена напруга</string>
+    <string name="battery_health_unspecified_failure">Невідома несправність</string>
+    <string name="battery_health_cold">Переохолодження</string>
+    <string name="battery_health_unknown">Невідомо</string>
+    <string name="battery_temperature">Температура</string>
+    <string name="battery_voltage">Напруга</string>
+    <string name="battery_charge_counter_summary">%1$d мА·год</string>
+    <string name="battery_design_capacity">Проєктна ємність</string>
+    <string name="battery_design_capacity_summary">%1$d мА·год</string>
+    <string name="battery_maximum_capacity">Максимальна ємність</string>
+    <string name="battery_maximum_capacity_summary">%1$d мА·год (%2$d%%)</string>
+    <string name="prevent_ringing_option_cycle">Перемикати режими по колу</string>
+    <string name="prevent_ringing_option_cycle_summary">Увімкнено (перемикання режимів по колу)</string>
+    <string name="user_app_install">Установлення й оновлення додатків</string>
+    <string name="user_app_install_enabled">Увімкнено</string>
+    <string name="user_app_install_enabled_first_party_sources">Лише з власних джерел системи</string>
+    <string name="user_app_install_disabled">Вимкнено</string>
+    <string name="user_app_install_enabled_desc">Дозволити встановлення й оновлення додатків</string>
+    <string name="user_app_install_enabled_first_party_sources_desc">Дозволити встановлення й оновлення додатків лише з власних джерел системи</string>
+    <string name="user_app_install_disabled_desc">Заборонити встановлення й оновлення додатків</string>
+    <string name="user_run_in_background">Дозволити роботу у фоновому режимі</string>
+</resources>

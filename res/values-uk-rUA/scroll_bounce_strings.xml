@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Project Matrixx
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="settings_scroll_bounce_title">Пружне прокручування</string>
+    <string name="settings_scroll_bounce_summary">Еластичне прокручування й налаштування пружини</string>
+    <string name="settings_scroll_bounce_enabled">Увімкнути пружне прокручування</string>
+    <string name="settings_scroll_bounce_enabled_summary">Вміст м’яко пружинить на краях сторінки</string>
+    <string name="settings_scroll_stiffness_title">Жорсткість пружини</string>
+    <string name="settings_scroll_stiffness_summary">Що більше значення, то швидше вміст повертається на місце</string>
+    <string name="settings_scroll_damping_title">Згасання коливань</string>
+    <string name="settings_scroll_damping_summary">Що менше значення, то сильніше пружинить</string>
+    <string name="settings_scroll_stretch_title">Максимальне розтягування</string>
+    <string name="settings_scroll_stretch_summary">Як далеко вміст може вийти за край</string>
+    <string name="settings_scroll_velocity_title">Реакція на швидкий змах</string>
+    <string name="settings_scroll_velocity_summary">Наскільки сильно змах пружинить у кінці списку</string>
+    <string name="settings_scroll_bounce_footer">Діє в усіх налаштуваннях, разом із головною сторінкою Compose. Зміни набудуть чинності з наступним прокручуванням.</string>
+</resources>
