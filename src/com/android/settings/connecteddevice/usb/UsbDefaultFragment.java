@@ -26,10 +26,12 @@ import android.net.TetheringManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerExecutor;
+import android.provider.Settings;
 import android.util.Log;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.settings.R;
 import com.android.settings.Utils;
@@ -48,6 +50,7 @@ import java.util.List;
 public class UsbDefaultFragment extends RadioButtonPickerFragment {
 
     private static final String TAG = "UsbDefaultFragment";
+    private static final String KEY_USB_LOCK_PROTECTION = "usb_lock_protection";
 
     @VisibleForTesting
     UsbBackend mUsbBackend;
@@ -149,6 +152,22 @@ public class UsbDefaultFragment extends RadioButtonPickerFragment {
             }
         }
         return ret;
+    }
+
+    @Override
+    protected void addStaticPreferences(PreferenceScreen screen) {
+        final Context context = screen.getContext();
+        final SwitchPreferenceCompat pref = new SwitchPreferenceCompat(context);
+        pref.setKey(KEY_USB_LOCK_PROTECTION);
+        pref.setPersistent(false);
+        pref.setTitle(R.string.usb_lock_protection_title);
+        pref.setSummary(R.string.usb_lock_protection_summary);
+        pref.setChecked(Settings.Global.getInt(context.getContentResolver(),
+                Settings.Global.USB_LOCK_PROTECTION, 0) != 0);
+        pref.setOnPreferenceChangeListener((p, value) -> Settings.Global.putInt(
+                context.getContentResolver(), Settings.Global.USB_LOCK_PROTECTION,
+                (Boolean) value ? 1 : 0));
+        screen.addPreference(pref);
     }
 
     @Override
