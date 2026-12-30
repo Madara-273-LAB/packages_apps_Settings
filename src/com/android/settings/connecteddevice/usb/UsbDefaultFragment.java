@@ -31,7 +31,6 @@ import android.util.Log;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.preference.PreferenceScreen;
-import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.settings.R;
 import com.android.settings.Utils;
@@ -39,6 +38,7 @@ import com.android.settings.widget.RadioButtonPickerFragment;
 import com.android.settingslib.RestrictedSelectorWithWidgetPreference;
 import com.android.settingslib.widget.CandidateInfo;
 import com.android.settingslib.widget.FooterPreference;
+import com.android.settingslib.widget.SelectorWithWidgetPreference;
 
 import com.google.android.collect.Lists;
 
@@ -156,18 +156,34 @@ public class UsbDefaultFragment extends RadioButtonPickerFragment {
 
     @Override
     protected void addStaticPreferences(PreferenceScreen screen) {
-        final Context context = screen.getContext();
-        final SwitchPreferenceCompat pref = new SwitchPreferenceCompat(context);
+        // Looks like the choices above it, but is switched on and off on its own.
+        final SelectorWithWidgetPreference pref =
+                new SelectorWithWidgetPreference(getPrefContext());
         pref.setKey(KEY_USB_LOCK_PROTECTION);
         pref.setPersistent(false);
         pref.setTitle(R.string.usb_lock_protection_title);
-        pref.setSummary(R.string.usb_lock_protection_summary);
-        pref.setChecked(Settings.Global.getInt(context.getContentResolver(),
-                Settings.Global.USB_LOCK_PROTECTION, 0) != 0);
-        pref.setOnPreferenceChangeListener((p, value) -> Settings.Global.putInt(
-                context.getContentResolver(), Settings.Global.USB_LOCK_PROTECTION,
-                (Boolean) value ? 1 : 0));
+        pref.setChecked(isUsbLockProtected());
+        pref.setOnClickListener(p -> {
+            Settings.Global.putInt(getContext().getContentResolver(),
+                    Settings.Global.USB_LOCK_PROTECTION, isUsbLockProtected() ? 0 : 1);
+            p.setChecked(isUsbLockProtected());
+        });
         screen.addPreference(pref);
+    }
+
+    @Override
+    public void updateCheckedState(String selectedKey) {
+        super.updateCheckedState(selectedKey);
+        // This one is no part of the choice above it.
+        final SelectorWithWidgetPreference pref = findPreference(KEY_USB_LOCK_PROTECTION);
+        if (pref != null) {
+            pref.setChecked(isUsbLockProtected());
+        }
+    }
+
+    private boolean isUsbLockProtected() {
+        return Settings.Global.getInt(getContext().getContentResolver(),
+                Settings.Global.USB_LOCK_PROTECTION, 0) != 0;
     }
 
     @Override

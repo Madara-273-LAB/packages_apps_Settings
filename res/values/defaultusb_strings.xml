@@ -19,6 +19,5 @@
     <string name="usb_default_config_title">USB configuration</string>
     <string name="usb_default_config_summary">Choose the default behavior when connected to a device via USB</string>
     <!-- Refuse new USB connections while the screen is locked -->
-    <string name="usb_lock_protection_title">Block USB on the lock screen</string>
-    <string name="usb_lock_protection_summary">New USB connections only charge until you unlock the phone. Devices that are already connected keep working.</string>
+    <string name="usb_lock_protection_title">Block on the lock screen</string>
 </resources>

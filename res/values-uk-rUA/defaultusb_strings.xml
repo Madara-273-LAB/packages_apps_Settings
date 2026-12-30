@@ -6,6 +6,5 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="usb_default_config_title">Конфігурація USB</string>
     <string name="usb_default_config_summary">Що робити, коли телефон підключено до пристрою через USB</string>
-    <string name="usb_lock_protection_title">Блокувати USB на заблокованому екрані</string>
-    <string name="usb_lock_protection_summary">Нове USB-підключення лише заряджає, доки ви не розблокуєте телефон. Уже підключені пристрої працюють далі.</string>
+    <string name="usb_lock_protection_title">Блокувати на екрані блокування</string>
 </resources>
