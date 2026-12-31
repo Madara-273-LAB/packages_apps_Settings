@@ -18,6 +18,8 @@ package com.android.settings.deviceinfo.matrixx
 import android.content.Context
 import android.content.Intent
 import androidx.preference.Preference
+import androidx.preference.PreferenceScreen
+import com.android.axion.compose.about.MatrixxAbout
 import com.android.settings.core.BasePreferenceController
 import com.android.settings.deviceinfo.DeviceNamePreferenceController
 
@@ -25,6 +27,11 @@ class MatrixxAboutPreferenceController(context: Context, key: String) :
     BasePreferenceController(context, key) {
 
     override fun getAvailabilityStatus(): Int = AVAILABLE
+
+    override fun displayPreference(screen: PreferenceScreen) {
+        super.displayPreference(screen)
+        MatrixxAbout.preload(mContext)
+    }
 
     override fun getSummary(): CharSequence {
         return DeviceNamePreferenceController(mContext, "unused_key").summary
