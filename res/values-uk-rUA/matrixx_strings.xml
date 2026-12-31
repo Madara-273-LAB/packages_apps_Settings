@@ -313,7 +313,7 @@
     <string name="idle_manager_title">Idle Manager</string>
     <string name="idle_manager_summary">Manage background processes and optimize battery life</string>
     <string name="idle_manager_app_count">%1$d apps monitored</string>
-    <string name="idle_manager_disabled">Disabled — tap to enable</string>
+    <string name="idle_manager_disabled">Вимкнено. Торкніться, щоб увімкнути</string>
     <string name="idle_manager_tab_apps">Apps</string>
     <string name="idle_manager_tab_dashboard">Dashboard</string>
     <string name="idle_manager_add_apps">Add apps</string>
@@ -641,7 +641,7 @@ PIN-код під примусом працює так само, як і пар�
     <string name="reading_mode_apps_loading">Завантаження додатків…</string>
     <string name="lock_screen_notifications_settings_summary">Стиль і розташування сповіщень</string>
     <string name="lock_screen_notification_appearance_title">Вигляд сповіщень</string>
-    <string name="lock_screen_notification_style_hint">Компактний стиль має варіант у дизайні Moto, а повний список – картки стосом, як в iOS. Увімкніть потрібний стиль нижче.</string>
+    <string name="lock_screen_notification_style_hint">Компактний стиль має варіант у дизайні Moto, а повний список показує картки стосом, як в iOS. Увімкніть потрібний стиль нижче.</string>
     <string name="lock_screen_moto_compact_notifications_title">Компактні сповіщення Moto</string>
     <string name="lock_screen_moto_compact_notifications_summary">Для компактного стилю: до семи значків додатків в окремих кружках. Натисніть значок, щоб переглянути сповіщення, і ще раз, щоб згорнути.</string>
     <string name="lock_screen_stacked_notifications_title">Сповіщення стосом, як в iOS</string>
@@ -665,8 +665,8 @@ PIN-код під примусом працює так само, як і пар�
     <string name="dark_ui_summary_auto_mode_ambient">Підлаштовується під освітлення, поки екран увімкнено</string>
     <string name="status_iccid">ICCID</string>
     <string name="testing_sim_toolkit">Меню SIM-карти</string>
-    <string name="ringtone1_title">Мелодія дзвінка – SIM 1</string>
-    <string name="ringtone2_title">Мелодія дзвінка – SIM 2</string>
+    <string name="ringtone1_title">Мелодія дзвінка, SIM 1</string>
+    <string name="ringtone2_title">Мелодія дзвінка, SIM 2</string>
     <string name="navigation_handle_hide_title">Сховати смужку жестової навігації</string>
     <string name="navigation_handle_hide_summary">Зробити смужку жестової навігації невидимою</string>
     <string name="platform_compat_target_sdk_title">Увімкнено для targetSdkVersion &gt;= %d</string>
